@@ -4,9 +4,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        // Never fall back to Georgia/Times — that is what made live look “different”
+        // One family everywhere so local + Vercel always match (no serif/Times fallback look)
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Fraunces', '"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         canvas: { DEFAULT: '#F5F6F8', soft: '#EBEEF3', wash: '#EEF1F6' },
