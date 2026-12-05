@@ -4,8 +4,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        // Never fall back to Georgia/Times — that is what made live look “different”
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Fraunces', 'Georgia', 'serif'],
+        display: ['Fraunces', '"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         canvas: { DEFAULT: '#F5F6F8', soft: '#EBEEF3', wash: '#EEF1F6' },
