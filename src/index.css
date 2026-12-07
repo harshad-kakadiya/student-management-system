@@ -345,7 +345,9 @@
   top: 216px;
   width: 119px;
   height: 132px;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #fff;
   border-radius: 14px;
 }
 

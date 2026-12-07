@@ -245,7 +245,7 @@ export default function MoveStudentsModal({ open, onClose, onDone }) {
                             {r.waiting > 0 ? `${r.waiting} waiting for the new academic year` : 'No students'}
                           </span>
                         ) : r.missingFee ? (
-                          <span className="font-semibold text-rose-700">{r.target} — fee not set</span>
+                          <span className="font-semibold text-rose-700">{r.target} - fee not set</span>
                         ) : (
                           <>
                             {r.target}
@@ -259,7 +259,7 @@ export default function MoveStudentsModal({ open, onClose, onDone }) {
                             {r.withPending} · {formatCurrency(r.pendingTotal)}
                           </span>
                         ) : (
-                          <span className="text-ink-muted">—</span>
+                          <span className="text-ink-muted">-</span>
                         )}
                       </td>
                     </tr>
@@ -268,11 +268,6 @@ export default function MoveStudentsModal({ open, onClose, onDone }) {
               </table>
             </div>
 
-            {type === 'promote' && totals.waiting > 0 && (
-              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                {totals.waiting} Sem 2 student(s) are still in the current academic year. Start the next academic year in Settings → Fee Master to promote them.
-              </p>
-            )}
             {totals.missing.length > 0 && (
               <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
                 The fee is not set for {[...new Set(totals.missing.map((r) => r.target))].join(', ')}. Those students will not move until it is added in Settings → Fee Master.
@@ -281,6 +276,13 @@ export default function MoveStudentsModal({ open, onClose, onDone }) {
             {type === 'promote' && rows.some((r) => r.standard === '8' && r.eligible > 0) && (
               <p className="rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-ink-muted">
                 Std 8 students are archived as passed out and stay in Former Students with their full fee history.
+              </p>
+            )}
+            {totals.eligible === 0 && rows.some((r) => r.otherSemCount > 0) && (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                {type === 'promote'
+                  ? 'These standards have Sem 1 students only. Use "Sem 1 -> Sem 2" first, then come back for Next standard.'
+                  : 'These standards have Sem 2 students only. Use "Next standard (year-end)" to promote them.'}
               </p>
             )}
             {totals.eligible > 0 && (
@@ -346,7 +348,9 @@ export default function MoveStudentsModal({ open, onClose, onDone }) {
                 <p className="mt-2 text-xs text-ink-muted">Untick a student to keep them where they are. Nothing happens to unticked students.</p>
               </div>
             )}
-            {!canMove && totals.eligible === 0 && <p className="text-sm text-ink-muted">No student is ready to move for this selection.</p>}
+            {!canMove && totals.eligible === 0 && !rows.some((r) => r.otherSemCount > 0) && (
+              <p className="text-sm text-ink-muted">No student is ready to move for this selection.</p>
+            )}
             {!canMove && totals.eligible > 0 && <p className="text-sm text-amber-700">Tick at least one student to move.</p>}
           </div>
         )}
@@ -398,8 +402,14 @@ export default function MoveStudentsModal({ open, onClose, onDone }) {
           <span className="font-bold text-amber-700">{formatCurrency(totals.pendingTotal)}</span>. Move them too?
         </p>
         <ul className="mt-3 space-y-1.5 text-xs text-ink-muted">
-          <li><span className="font-semibold text-ink">Yes</span> — they move, and their unpaid fee is added to the new semester as old pending fee. Their earlier fee history stays saved.</li>
-          <li><span className="font-semibold text-ink">No</span> — they stay where they are. Only students with no pending fee move.</li>
+          <li>
+            <span className="font-semibold text-ink">Yes</span>
+            {' - '}they move, and their unpaid fee is added to the new semester as old pending fee. Their earlier fee history stays saved.
+          </li>
+          <li>
+            <span className="font-semibold text-ink">No</span>
+            {' - '}they stay where they are. Only students with no pending fee move.
+          </li>
         </ul>
       </Modal>
     </>

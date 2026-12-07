@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { wrapNoteLines } from '../../utils/notes.js';
 import { splitDate, SUBJECTS } from '../../utils/studentForm.js';
 
@@ -83,49 +83,24 @@ function CellText({ x, y, w, h, children, size = 13 }) {
 
 const PHOTO_BOX = { left: 558, top: 216, width: 119, height: 132, radius: 14 };
 
-/** Same clipped photo fit used by the original admission preview. */
+/**
+ * Admission-form photo slot.
+ * Uses the image URL directly (works for blob:, data:, and Cloudinary https).
+ * Canvas redraw was dropped — cross-origin Cloudinary URLs tainted the canvas
+ * so edit-mode preview stayed empty even when the form thumbnail showed the photo.
+ */
 function FittedPhoto({ src }) {
-  const [fitted, setFitted] = useState('');
-
-  useEffect(() => {
-    const image = new Image();
-    image.onload = () => {
-      const width = PHOTO_BOX.width * 3;
-      const height = PHOTO_BOX.height * 3;
-      const radius = PHOTO_BOX.radius * 3;
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const context = canvas.getContext('2d');
-      if (!context) return;
-      context.beginPath();
-      if (typeof context.roundRect === 'function') {
-        context.roundRect(0, 0, width, height, radius);
-      } else {
-        context.rect(0, 0, width, height);
-      }
-      context.clip();
-      // Contain (not cover) so the uploaded / cropped photo is not sliced off
-      const scale = Math.min(width / image.width, height / image.height);
-      const drawWidth = image.width * scale;
-      const drawHeight = image.height * scale;
-      context.fillStyle = '#ffffff';
-      context.fillRect(0, 0, width, height);
-      context.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
-      setFitted(canvas.toDataURL('image/png'));
-    };
-    image.src = src;
-  }, [src]);
-
-  if (!fitted) return null;
+  if (!src) return null;
   return (
     <img
       className="photo-slot"
-      src={fitted}
+      src={src}
       alt=""
       width={PHOTO_BOX.width}
       height={PHOTO_BOX.height}
       draggable={false}
+      crossOrigin="anonymous"
+      referrerPolicy="no-referrer"
     />
   );
 }
