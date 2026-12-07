@@ -28,6 +28,7 @@ const Grid3 = ({ children }) => <div className="grid gap-3 sm:grid-cols-3">{chil
 function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
   const ref = useRef(null);
   const cropUrlRef = useRef('');
+  const originalFileRef = useRef(null);
   const [cropSrc, setCropSrc] = useState('');
   const [cropName, setCropName] = useState('student-photo.jpg');
 
@@ -42,16 +43,22 @@ function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
     if (cropUrlRef.current) URL.revokeObjectURL(cropUrlRef.current);
     cropUrlRef.current = '';
     setCropSrc('');
-    setCropName('student-photo.jpg');
   };
 
-  const openCrop = (file) => {
+  const openCropOnUpload = (file) => {
     if (!file) return;
+    originalFileRef.current = file;
     if (cropUrlRef.current) URL.revokeObjectURL(cropUrlRef.current);
     const url = URL.createObjectURL(file);
     cropUrlRef.current = url;
     setCropName(file.name || 'student-photo.jpg');
     setCropSrc(url);
+  };
+
+  const clearPhoto = () => {
+    originalFileRef.current = null;
+    closeCrop();
+    onRemove?.();
   };
 
   return (
@@ -65,7 +72,7 @@ function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
           className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-canvas text-slate-400 transition hover:border-gold disabled:cursor-default disabled:hover:border-slate-300"
           aria-label="Choose photo"
         >
-          {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : <Camera className="h-6 w-6" />}
+          {photo ? <img src={photo} alt="" className="h-full w-full object-contain" /> : <Camera className="h-6 w-6" />}
         </button>
         {!disabled && (
           <div className="flex flex-col items-start gap-2">
@@ -73,11 +80,11 @@ function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
               Upload photo
             </button>
             {canRemove && (
-              <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-red-600" onClick={onRemove}>
+              <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-red-600" onClick={clearPhoto}>
                 <Trash2 className="h-3.5 w-3.5" /> Remove new photo
               </button>
             )}
-            <p className="text-[11px] text-ink-muted">JPG or PNG, up to 5 MB. You can crop after selecting.</p>
+            <p className="text-[11px] text-ink-muted">JPG or PNG, up to 5 MB. Crop opens after you choose a photo.</p>
           </div>
         )}
         <input
@@ -86,7 +93,7 @@ function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
           accept="image/*"
           hidden
           onChange={(e) => {
-            openCrop(e.target.files?.[0]);
+            openCropOnUpload(e.target.files?.[0]);
             e.target.value = '';
           }}
         />
@@ -96,9 +103,11 @@ function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
         open={Boolean(cropSrc)}
         imageSrc={cropSrc}
         fileName={cropName}
+        originalFile={originalFileRef.current}
         onCancel={closeCrop}
         onConfirm={(file) => {
           closeCrop();
+          originalFileRef.current = file;
           onPick(file);
         }}
       />

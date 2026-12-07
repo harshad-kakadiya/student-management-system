@@ -105,9 +105,12 @@ function FittedPhoto({ src }) {
         context.rect(0, 0, width, height);
       }
       context.clip();
-      const scale = Math.max(width / image.width, height / image.height);
+      // Contain (not cover) so the uploaded / cropped photo is not sliced off
+      const scale = Math.min(width / image.width, height / image.height);
       const drawWidth = image.width * scale;
       const drawHeight = image.height * scale;
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, width, height);
       context.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
       setFitted(canvas.toDataURL('image/png'));
     };

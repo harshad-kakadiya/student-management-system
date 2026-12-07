@@ -664,9 +664,22 @@
   justify-content: center;
   overflow: auto;
   border-radius: 1rem;
-  background: #14171c;
-  padding: 1rem;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  /* Soft stage so uploaded photo edges stay clear (no fake black crop) */
+  background:
+    linear-gradient(45deg, #e8ecf1 25%, transparent 25%),
+    linear-gradient(-45deg, #e8ecf1 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e8ecf1 75%),
+    linear-gradient(-45deg, transparent 75%, #e8ecf1 75%);
+  background-color: #f4f6f8;
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  padding: 1.5rem;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+.photo-crop-stage .ReactCrop {
+  overflow: visible;
+  max-width: 100%;
 }
 
 .photo-react-crop {
@@ -675,15 +688,23 @@
 
 .photo-crop-image {
   display: block;
-  max-height: min(50vh, 420px);
-  max-width: 100%;
+  width: auto;
   height: auto;
+  max-width: 100%;
+  max-height: min(48vh, 400px);
+  object-fit: contain;
   user-select: none;
 }
 
 .photo-crop-stage .ReactCrop__crop-selection {
-  border: 1.5px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  border: 2px solid #0b1f3a;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.35);
+}
+
+/* Full-image mode: selection sits on the image edge, light veil only */
+.photo-crop-stage--full .ReactCrop__crop-selection {
+  border: 2px solid #0b1f3a;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.18);
 }
 
 .photo-crop-stage .ReactCrop__rule-of-thirds-vt::before,
@@ -697,9 +718,9 @@
   width: 12px;
   height: 12px;
   background: #fff;
-  border: none;
+  border: 2px solid #0b1f3a;
   border-radius: 2px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
 .photo-crop-stage .ReactCrop__drag-handle::after {
