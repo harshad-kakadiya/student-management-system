@@ -1,14 +1,16 @@
 import { useSearchParams } from 'react-router-dom';
-import { IndianRupee, Palette, UserCircle2 } from 'lucide-react';
+import { IndianRupee, KeyRound, Palette, UserCircle2 } from 'lucide-react';
 import PageHeader, { Page } from '../components/common/PageHeader.jsx';
 import ProfileTab from '../components/settings/ProfileTab.jsx';
 import BrandingTab from '../components/settings/BrandingTab.jsx';
 import FeeMasterTab from '../components/settings/FeeMasterTab.jsx';
+import PasswordTab from '../components/settings/PasswordTab.jsx';
 
 const TABS = [
   { id: 'profile', label: 'Profile', icon: UserCircle2 },
   { id: 'branding', label: 'Logo & Name', icon: Palette },
   { id: 'fees', label: 'Fee Master', icon: IndianRupee },
+  { id: 'password', label: 'Reset Password', icon: KeyRound },
 ];
 
 export default function Settings() {

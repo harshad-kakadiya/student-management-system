@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRightLeft, ClipboardList, Download, Plus, Search, SearchX, UserPlus, X } from 'lucide-react';
+import { ArrowRightLeft, ClipboardList, Download, FileSpreadsheet, Plus, Search, SearchX, UserPlus, X } from 'lucide-react';
 import studentService from '../services/studentService.js';
 import dashboardService from '../services/dashboardService.js';
 import useFetch from '../hooks/useFetch.js';
@@ -17,6 +17,7 @@ const GenerateRegisterModal = lazy(() => import('../components/students/Generate
 const StudentsListPdfModal = lazy(() => import('../components/students/StudentsListPdfModal.jsx'));
 const StudentPdfModal = lazy(() => import('../components/students/StudentPdfModal.jsx'));
 const MoveStudentsModal = lazy(() => import('../components/students/MoveStudentsModal.jsx'));
+const BulkImportModal = lazy(() => import('../components/students/BulkImportModal.jsx'));
 
 const LIMIT = 10;
 
@@ -74,6 +75,7 @@ export default function Students() {
   const [registerOpen, setRegisterOpen] = useState(false);
   const [listPdfOpen, setListPdfOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const archived = (student) => {
     toast.success(` was moved to Former Students.`);
@@ -106,6 +108,9 @@ export default function Students() {
             </button>
             <button type="button" className="btn-secondary" onClick={() => setListPdfOpen(true)}>
               <Download className="h-4 w-4" /> All students PDF
+            </button>
+            <button type="button" className="btn-secondary" onClick={() => setBulkOpen(true)}>
+              <FileSpreadsheet className="h-4 w-4" /> Bulk add
             </button>
             <Link to="/students/new" className="btn-primary">
               <Plus className="h-4 w-4" /> Add Student
@@ -224,6 +229,16 @@ export default function Students() {
           <MoveStudentsModal
             open
             onClose={() => setMoveOpen(false)}
+            onDone={() => {
+              reload();
+              standardsFetch.reload();
+            }}
+          />
+        ) : null}
+        {bulkOpen ? (
+          <BulkImportModal
+            open
+            onClose={() => setBulkOpen(false)}
             onDone={() => {
               reload();
               standardsFetch.reload();

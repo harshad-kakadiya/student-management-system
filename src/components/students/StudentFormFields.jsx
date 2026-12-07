@@ -1,7 +1,8 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, Trash2 } from 'lucide-react';
 import { TextField } from '../common/FormField.jsx';
 import FeeRecordPanel from '../fees/FeeRecordPanel.jsx';
+import ImageCropModal from '../common/ImageCropModal.jsx';
 import { CAPITALIZED_FIELDS, SEM_OPTIONS, STD_OPTIONS, SUBJECTS, capFirst, toAmount } from '../../utils/studentForm.js';
 import { formatCurrency } from '../../utils/helpers.js';
 import { wrapNoteLines } from '../../utils/notes.js';
@@ -26,6 +27,33 @@ const Grid3 = ({ children }) => <div className="grid gap-3 sm:grid-cols-3">{chil
 
 function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
   const ref = useRef(null);
+  const cropUrlRef = useRef('');
+  const [cropSrc, setCropSrc] = useState('');
+  const [cropName, setCropName] = useState('student-photo.jpg');
+
+  useEffect(
+    () => () => {
+      if (cropUrlRef.current) URL.revokeObjectURL(cropUrlRef.current);
+    },
+    [],
+  );
+
+  const closeCrop = () => {
+    if (cropUrlRef.current) URL.revokeObjectURL(cropUrlRef.current);
+    cropUrlRef.current = '';
+    setCropSrc('');
+    setCropName('student-photo.jpg');
+  };
+
+  const openCrop = (file) => {
+    if (!file) return;
+    if (cropUrlRef.current) URL.revokeObjectURL(cropUrlRef.current);
+    const url = URL.createObjectURL(file);
+    cropUrlRef.current = url;
+    setCropName(file.name || 'student-photo.jpg');
+    setCropSrc(url);
+  };
+
   return (
     <div>
       <span className="label">Student photo</span>
@@ -49,7 +77,7 @@ function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
                 <Trash2 className="h-3.5 w-3.5" /> Remove new photo
               </button>
             )}
-            <p className="text-[11px] text-ink-muted">JPG or PNG, up to 5 MB.</p>
+            <p className="text-[11px] text-ink-muted">JPG or PNG, up to 5 MB. You can crop after selecting.</p>
           </div>
         )}
         <input
@@ -58,11 +86,22 @@ function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
           accept="image/*"
           hidden
           onChange={(e) => {
-            onPick(e.target.files?.[0]);
+            openCrop(e.target.files?.[0]);
             e.target.value = '';
           }}
         />
       </div>
+
+      <ImageCropModal
+        open={Boolean(cropSrc)}
+        imageSrc={cropSrc}
+        fileName={cropName}
+        onCancel={closeCrop}
+        onConfirm={(file) => {
+          closeCrop();
+          onPick(file);
+        }}
+      />
     </div>
   );
 }

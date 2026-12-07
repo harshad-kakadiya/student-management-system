@@ -8,6 +8,8 @@ import paymentService from '../services/paymentService.js';
 import settingsService from '../services/settingsService.js';
 import useFetch from '../hooks/useFetch.js';
 import { useToast } from '../context/ToastContext.jsx';
+import { useConfirm } from '../context/ConfirmContext.jsx';
+import useUnsavedChangesGuard from '../hooks/useUnsavedChangesGuard.js';
 import StudentFormFields from '../components/students/StudentFormFields.jsx';
 import FormPreviewPane from '../components/students/FormPreviewPane.jsx';
 import { ErrorState, LoadingState, Spinner } from '../components/common/States.jsx';
@@ -56,6 +58,7 @@ export default function StudentForm({ mode = 'create' }) {
 function StudentWorkspace({ mode, id, student }) {
   const navigate = useNavigate();
   const toast = useToast();
+  const confirmLeave = useConfirm();
   const meta = MODE_META[mode];
   const readOnly = mode === 'view';
 
@@ -69,6 +72,7 @@ function StudentWorkspace({ mode, id, student }) {
     reValidateMode: 'onChange',
   });
   const { watch, setValue, handleSubmit, formState } = form;
+  const { isDirty, isSubmitted, errors } = formState;
   const values = watch(); // entire FormData shape, drives live preview
 
   // --- fee: the fee for Std + Sem comes from Fee Master; the form only adds a discount ---
@@ -156,16 +160,28 @@ function StudentWorkspace({ mode, id, student }) {
     setValue('photo', '', { shouldDirty: true });
   };
 
-  // --- warn on accidental tab close with unsaved edits ---
-  useEffect(() => {
-    if (readOnly || !formState.isDirty || submitting) return undefined;
-    const handler = (e) => {
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    window.addEventListener('beforeunload', handler);
-    return () => window.removeEventListener('beforeunload', handler);
-  }, [readOnly, formState.isDirty, submitting]);
+  const hasUnsaved =
+    !readOnly &&
+    !submitting &&
+    (isDirty || Boolean(photoFile) || clearedPhoto || (mode === 'create' && draftPayments.length > 0));
+
+  // Custom reload confirm (F5 / Ctrl+R / Navigation API). No native beforeunload alert.
+  useUnsavedChangesGuard(hasUnsaved);
+
+  const leaveTo = async (to) => {
+    if (hasUnsaved) {
+      const ok = await confirmLeave({
+        title: 'Leave without saving?',
+        message: 'Changes you made may not be saved. Leave this page anyway?',
+        confirmLabel: 'Leave',
+        cancelLabel: 'Stay',
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    if (typeof to === 'number') navigate(to);
+    else navigate(to);
+  };
 
   // --- submit ---
   const onSubmit = async (data) => {
@@ -205,16 +221,21 @@ function StudentWorkspace({ mode, id, student }) {
 
   const onInvalid = () => setServerError('Please fix the highlighted fields before saving.');
 
-  const hasErrors = Object.keys(formState.errors).length > 0;
+  const hasErrors = Object.keys(errors).length > 0;
 
   return (
     <div className="flex h-[calc(100dvh-4rem)] flex-col">
       {/* Workspace header */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <Link to={student ? `/students/${id}` : '/students'} className="icon-btn" aria-label="Back">
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Back"
+            onClick={() => leaveTo(student ? `/students/${id}` : '/students')}
+          >
             <ArrowLeft className="h-4 w-4" />
-          </Link>
+          </button>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h1 className="truncate text-base font-bold text-ink">{meta.title}</h1>
@@ -235,7 +256,7 @@ function StudentWorkspace({ mode, id, student }) {
             </>
           ) : (
             <>
-              <button type="button" className="btn-secondary" onClick={() => navigate(-1)} disabled={submitting}>
+              <button type="button" className="btn-secondary" onClick={() => leaveTo(-1)} disabled={submitting}>
                 Cancel
               </button>
               <button type="submit" form="student-form" className="btn-primary" disabled={submitting}>
@@ -271,7 +292,7 @@ function StudentWorkspace({ mode, id, student }) {
       {/* Workspace: left form | right live preview */}
       <div className="grid min-h-0 flex-1 lg:grid-cols-[420px_minmax(0,1fr)]">
         <div className={`${tab === 'edit' ? 'block' : 'hidden'} min-h-0 overflow-y-auto bg-canvas-soft px-4 pb-24 pt-4 lg:block`}>
-          {(serverError || (hasErrors && formState.isSubmitted)) && (
+          {(serverError || (hasErrors && isSubmitted)) && (
             <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700" role="alert">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{serverError || 'Please fix the highlighted fields before saving.'}</span>

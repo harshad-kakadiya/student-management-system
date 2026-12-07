@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import { Spinner } from './States.jsx';
 
 export default function Modal({ open, title, onClose, children, footer, size = 'md' }) {
@@ -17,11 +17,11 @@ export default function Modal({ open, title, onClose, children, footer, size = '
   }, [open, onClose]);
 
   if (!open) return null;
-  const width = size === 'lg' ? 'max-w-2xl' : size === 'sm' ? 'max-w-sm' : 'max-w-lg';
+  const width = size === 'lg' ? 'max-w-2xl' : size === 'sm' ? 'max-w-sm' : size === 'md' ? 'max-w-lg' : 'max-w-lg';
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[300] flex items-end justify-center p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -48,7 +48,17 @@ export default function Modal({ open, title, onClose, children, footer, size = '
   );
 }
 
-export function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', danger = false, busy = false, onConfirm, onCancel }) {
+export function ConfirmDialog({
+  open,
+  title,
+  message,
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
+  danger = false,
+  busy = false,
+  onConfirm,
+  onCancel,
+}) {
   return (
     <Modal
       open={open}
@@ -58,7 +68,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', 
       footer={
         <>
           <button type="button" className="btn-secondary" onClick={onCancel} disabled={busy}>
-            Cancel
+            {cancelLabel}
           </button>
           <button type="button" className={danger ? 'btn-danger' : 'btn-primary'} onClick={onConfirm} disabled={busy}>
             {busy && <Spinner className="h-4 w-4" />} {confirmLabel}
@@ -66,7 +76,14 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', 
         </>
       }
     >
-      <p className="text-sm leading-relaxed text-ink-muted">{message}</p>
+      <div className="flex gap-3.5">
+        {danger ? (
+          <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 ring-1 ring-red-100">
+            <AlertTriangle className="h-5 w-5" />
+          </span>
+        ) : null}
+        <p className="text-sm leading-relaxed text-ink-muted">{message}</p>
+      </div>
     </Modal>
   );
 }

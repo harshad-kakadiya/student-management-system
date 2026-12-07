@@ -21,6 +21,13 @@ const authService = {
     return data.admin ?? data.user ?? data;
   },
 
+  /** PUT /api/auth/profile — change password (existing backend) */
+  async changePassword({ currentPassword, newPassword }) {
+    const res = await api.put('/auth/profile', { currentPassword, newPassword });
+    const data = unwrap(res) || {};
+    return data.admin ?? data.user ?? data;
+  },
+
   logout() {
     clearToken();
   },

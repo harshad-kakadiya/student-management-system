@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Pencil, Plus, Receipt, Trash2 } from 'lucide-react';
-import Modal from '../common/Modal.jsx';
+import Modal, { ConfirmDialog } from '../common/Modal.jsx';
 import { TextField } from '../common/FormField.jsx';
 import { EmptyState, ErrorState, LoadingState, Spinner } from '../common/States.jsx';
 import paymentService from '../../services/paymentService.js';
@@ -91,6 +91,7 @@ export default function FeeRecordPanel({
   const [loading, setLoading] = useState(!isCreate && Boolean(studentId));
   const [error, setError] = useState('');
   const [modal, setModal] = useState({ open: false, entry: null });
+  const [toDelete, setToDelete] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
   const payments = useMemo(
@@ -191,8 +192,9 @@ export default function FeeRecordPanel({
     await loadRemote({ silent: true });
   };
 
-  const removeEntry = async (entry) => {
-    if (!window.confirm('Delete this payment entry?')) return;
+  const removeEntry = async () => {
+    const entry = toDelete;
+    if (!entry) return;
     setBusyId(entry.id);
     try {
       if (isCreate) {
@@ -203,6 +205,7 @@ export default function FeeRecordPanel({
         toast.success('Fee entry deleted.');
         await loadRemote({ silent: true });
       }
+      setToDelete(null);
     } catch (e) {
       const msg = getErrorMessage(e, 'Could not delete payment.');
       setError(msg);
@@ -283,7 +286,7 @@ export default function FeeRecordPanel({
                           className="icon-btn text-rose-600 hover:text-rose-700"
                           aria-label="Delete"
                           disabled={busyId === p.id}
-                          onClick={() => removeEntry(p)}
+                          onClick={() => setToDelete(p)}
                         >
                           {busyId === p.id ? <Spinner className="h-3.5 w-3.5" /> : <Trash2 className="h-3.5 w-3.5" />}
                         </button>
@@ -307,6 +310,19 @@ export default function FeeRecordPanel({
         remaining={editingRemaining(modal.entry, remaining)}
         onClose={closeModal}
         onSave={saveEntry}
+      />
+
+      <ConfirmDialog
+        open={Boolean(toDelete)}
+        danger
+        busy={Boolean(toDelete && busyId === toDelete.id)}
+        title="Delete payment entry?"
+        message={`This will remove the ${toDelete ? formatCurrency(toDelete.amount) : ''} payment${toDelete?.mode ? ` (${toDelete.mode})` : ''}. You can add it again later if needed.`}
+        confirmLabel="Delete"
+        onConfirm={removeEntry}
+        onCancel={() => {
+          if (!busyId) setToDelete(null);
+        }}
       />
     </>
   );

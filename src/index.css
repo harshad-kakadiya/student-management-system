@@ -655,7 +655,72 @@
   }
 }
 
+/* —— Classic drag-handle photo cropper (react-image-crop) —— */
+.photo-crop-stage {
+  display: flex;
+  max-height: min(58vh, 480px);
+  min-height: 280px;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  border-radius: 1rem;
+  background: #14171c;
+  padding: 1rem;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
 
+.photo-react-crop {
+  max-width: 100%;
+}
 
+.photo-crop-image {
+  display: block;
+  max-height: min(50vh, 420px);
+  max-width: 100%;
+  height: auto;
+  user-select: none;
+}
 
+.photo-crop-stage .ReactCrop__crop-selection {
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+}
+
+.photo-crop-stage .ReactCrop__rule-of-thirds-vt::before,
+.photo-crop-stage .ReactCrop__rule-of-thirds-vt::after,
+.photo-crop-stage .ReactCrop__rule-of-thirds-hz::before,
+.photo-crop-stage .ReactCrop__rule-of-thirds-hz::after {
+  background-color: rgba(255, 255, 255, 0.35);
+}
+
+.photo-crop-stage .ReactCrop__drag-handle {
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border: none;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.photo-crop-stage .ReactCrop__drag-handle::after {
+  display: none;
+}
+
+/* Emphasize corner handles like classic editors */
+.photo-crop-stage .ord-nw,
+.photo-crop-stage .ord-ne,
+.photo-crop-stage .ord-sw,
+.photo-crop-stage .ord-se {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.photo-crop-stage .ord-n,
+.photo-crop-stage .ord-e,
+.photo-crop-stage .ord-s,
+.photo-crop-stage .ord-w {
+  width: 10px;
+  height: 10px;
+}
 
