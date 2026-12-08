@@ -3,15 +3,31 @@ import { normalizeStudent, pickList, unwrap } from '../utils/helpers.js';
 
 const studentService = {
   /**
-   * GET /api/students?search=&standard=&feeStatus=&page=&limit=
+   * GET /api/students?search=&standard=&feeStatus=&sem=&batchName=&sortBy=&sortDir=&page=&limit=
    * Accepts `{ students|data, pagination|total... }` shapes.
    */
-  async list({ search, standard, standards, feeStatus, status, page = 1, limit = 10 } = {}) {
+  async list({
+    search,
+    standard,
+    standards,
+    feeStatus,
+    sem,
+    batchName,
+    sortBy,
+    sortDir,
+    status,
+    page = 1,
+    limit = 10,
+  } = {}) {
     const params = { page, limit };
     if (search) params.search = search;
     if (standard) params.standard = standard;
     if (standards?.length) params.standards = Array.isArray(standards) ? standards.join(',') : standards;
     if (feeStatus) params.feeStatus = feeStatus;
+    if (sem) params.sem = sem;
+    if (batchName) params.batchName = batchName;
+    if (sortBy) params.sortBy = sortBy;
+    if (sortDir) params.sortDir = sortDir;
     if (status) params.status = status; // 'left' -> archived students
     const res = await api.get('/students', { params });
     const body = res.data || {};

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Trash2 } from 'lucide-react';
+import { Camera, Crop, Trash2 } from 'lucide-react';
 import { TextField } from '../common/FormField.jsx';
 import FeeRecordPanel from '../fees/FeeRecordPanel.jsx';
-import ImageCropModal from '../common/ImageCropModal.jsx';
+import ImageCropModal, { urlToImageFile } from '../common/ImageCropModal.jsx';
+import { useToast } from '../../context/ToastContext.jsx';
 import { CAPITALIZED_FIELDS, SEM_OPTIONS, STD_OPTIONS, SUBJECTS, capFirst, toAmount } from '../../utils/studentForm.js';
 import { formatCurrency } from '../../utils/helpers.js';
 import { wrapNoteLines } from '../../utils/notes.js';
@@ -26,11 +27,13 @@ const Grid2 = ({ children }) => <div className="grid gap-3 sm:grid-cols-2">{chil
 const Grid3 = ({ children }) => <div className="grid gap-3 sm:grid-cols-3">{children}</div>;
 
 function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
+  const toast = useToast();
   const ref = useRef(null);
   const cropUrlRef = useRef('');
   const originalFileRef = useRef(null);
   const [cropSrc, setCropSrc] = useState('');
   const [cropName, setCropName] = useState('student-photo.jpg');
+  const [editBusy, setEditBusy] = useState(false);
 
   useEffect(
     () => () => {
@@ -55,6 +58,19 @@ function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
     setCropSrc(url);
   };
 
+  const openCropExisting = async () => {
+    if (!photo || editBusy) return;
+    setEditBusy(true);
+    try {
+      const file = await urlToImageFile(photo, cropName);
+      openCropOnUpload(file);
+    } catch (err) {
+      toast.error(err?.message || 'Could not open this photo for cropping. Try uploading it again.');
+    } finally {
+      setEditBusy(false);
+    }
+  };
+
   const clearPhoto = () => {
     originalFileRef.current = null;
     closeCrop();
@@ -68,23 +84,36 @@ function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
         <button
           type="button"
           disabled={disabled}
-          onClick={() => ref.current?.click()}
+          onClick={() => {
+            if (photo) openCropExisting();
+            else ref.current?.click();
+          }}
           className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-canvas text-slate-400 transition hover:border-gold disabled:cursor-default disabled:hover:border-slate-300"
-          aria-label="Choose photo"
+          aria-label={photo ? 'Edit crop photo' : 'Choose photo'}
         >
-          {photo ? <img src={photo} alt="" className="h-full w-full object-contain" /> : <Camera className="h-6 w-6" />}
+          {photo ? <img src={photo} alt="" className="h-full w-full object-cover object-top" /> : <Camera className="h-6 w-6" />}
         </button>
         {!disabled && (
           <div className="flex flex-col items-start gap-2">
-            <button type="button" className="btn-secondary btn-sm" onClick={() => ref.current?.click()}>
-              Upload photo
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className="btn-secondary btn-sm" onClick={() => ref.current?.click()}>
+                Upload photo
+              </button>
+              {photo ? (
+                <button type="button" className="btn-secondary btn-sm inline-flex items-center gap-1.5" onClick={openCropExisting} disabled={editBusy}>
+                  {editBusy ? <SpinnerMini /> : <Crop className="h-3.5 w-3.5" />}
+                  Edit crop
+                </button>
+              ) : null}
+            </div>
             {canRemove && (
               <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-red-600" onClick={clearPhoto}>
                 <Trash2 className="h-3.5 w-3.5" /> Remove new photo
               </button>
             )}
-            <p className="text-[11px] text-ink-muted">JPG or PNG, up to 5 MB. Crop opens after you choose a photo.</p>
+            <p className="text-[11px] text-ink-muted">
+              JPG or PNG, up to 5 MB. Upload or tap Edit crop to frame the photo for the form.
+            </p>
           </div>
         )}
         <input
@@ -113,6 +142,10 @@ function PhotoPicker({ photo, onPick, onRemove, canRemove, disabled }) {
       />
     </div>
   );
+}
+
+function SpinnerMini() {
+  return <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-navy" />;
 }
 
 function MarksTable({ title, values, onChange }) {

@@ -24,7 +24,7 @@ export function NoteStatusBadge({ resolved }) {
 export function Avatar({ src, first, last, size = 'h-9 w-9', text = 'text-xs' }) {
   const url = assetUrl(src);
   return url ? (
-    <img src={url} alt="" className={`${size} shrink-0 rounded-full border border-line object-cover`} />
+    <img src={url} alt="" className={`${size} shrink-0 rounded-full border border-line object-cover object-top`} />
   ) : (
     <span className={`${size} ${text} flex shrink-0 items-center justify-center rounded-full bg-navy font-bold text-gold`}>
       {initials(first, last)}

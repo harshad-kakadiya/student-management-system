@@ -1,25 +1,81 @@
-import { Archive, Download, Eye, FileText, Pencil } from 'lucide-react';
+import { Archive, ArrowDown, ArrowUp, ArrowUpDown, Download, Eye, FileText, Pencil } from 'lucide-react';
 import { Avatar, FeeStatusBadge } from '../common/Badges.jsx';
 import { formatCurrency } from '../../utils/helpers.js';
 
-export default function StudentsTable({ students, onView, onForm, onEdit, onDownload, onArchive }) {
+function nextSort(sortBy, sortDir, key) {
+  if (sortBy !== key) return { sortBy: key, sortDir: 'asc' };
+  if (sortDir === 'asc') return { sortBy: key, sortDir: 'desc' };
+  return { sortBy: '', sortDir: '' };
+}
+
+function SortIcon({ active, dir }) {
+  if (!active) return <ArrowUpDown className="h-3 w-3 shrink-0 opacity-45" aria-hidden />;
+  if (dir === 'asc') return <ArrowUp className="h-3 w-3 shrink-0 text-navy" aria-hidden />;
+  return <ArrowDown className="h-3 w-3 shrink-0 text-navy" aria-hidden />;
+}
+
+function ColumnTh({ label, align = 'left', sortKey, sortBy, sortDir, onSort }) {
+  const sorted = Boolean(sortKey && sortBy === sortKey);
+  const alignCls = align === 'right' ? 'text-right' : '';
+
+  if (!sortKey) {
+    return <th className={`th ${alignCls}`}>{label}</th>;
+  }
+
+  const applySort = () => onSort?.(nextSort(sortBy, sortDir, sortKey));
+
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[1180px] border-collapse">
+    <th
+      className={`th ${alignCls} cursor-pointer select-none hover:text-ink`}
+      onClick={applySort}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          applySort();
+        }
+      }}
+      tabIndex={0}
+      title={`Sort by ${label}`}
+      aria-sort={sorted ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+    >
+      <span className={`inline-flex items-center gap-1 ${align === 'right' ? 'justify-end' : ''}`}>
+        {label}
+        <SortIcon active={sorted} dir={sortDir} />
+      </span>
+    </th>
+  );
+}
+
+export default function StudentsTable({
+  students,
+  sortBy = '',
+  sortDir = '',
+  onSort,
+  onView,
+  onForm,
+  onEdit,
+  onDownload,
+  onArchive,
+}) {
+  const thProps = { sortBy, sortDir, onSort };
+
+  return (
+    <div className="students-table-wrap">
+      <table className="students-table w-full border-collapse">
         <thead className="border-b border-line bg-canvas">
           <tr>
             <th className="th">Profile</th>
-            <th className="th">First Name</th>
-            <th className="th">Surname</th>
-            <th className="th">Standard</th>
-            <th className="th">Sem</th>
-            <th className="th">Batch Name</th>
-            <th className="th">Father's Contact</th>
-            <th className="th">Mother's Contact</th>
-            <th className="th text-right">Total Fee</th>
-            <th className="th text-right">Paid Fee</th>
-            <th className="th text-right">Remaining</th>
-            <th className="th">Fee Status</th>
+            <ColumnTh label="First Name" sortKey="firstName" {...thProps} />
+            <ColumnTh label="Surname" sortKey="surname" {...thProps} />
+            <ColumnTh label="Standard" sortKey="standard" {...thProps} />
+            <ColumnTh label="Sem" sortKey="sem" {...thProps} />
+            <ColumnTh label="Batch Name" sortKey="batchName" {...thProps} />
+            <ColumnTh label="Father's Contact" sortKey="fatherMobile" {...thProps} />
+            <ColumnTh label="Mother's Contact" sortKey="motherMobile" {...thProps} />
+            <ColumnTh label="Total Fee" sortKey="totalFee" align="right" {...thProps} />
+            <ColumnTh label="Paid Fee" sortKey="paidFee" align="right" {...thProps} />
+            <ColumnTh label="Remaining" sortKey="remainingFee" align="right" {...thProps} />
+            <ColumnTh label="Fee Status" sortKey="feeStatus" {...thProps} />
             <th className="th text-right">Actions</th>
           </tr>
         </thead>
@@ -78,5 +134,3 @@ export default function StudentsTable({ students, onView, onForm, onEdit, onDown
     </div>
   );
 }
-
-

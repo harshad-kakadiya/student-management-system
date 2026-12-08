@@ -1,13 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRightLeft, ClipboardList, Download, FileSpreadsheet, Plus, Search, SearchX, UserPlus, X } from 'lucide-react';
+import { ArrowRightLeft, ClipboardList, Download, Plus, Search, SearchX, UserPlus, X } from 'lucide-react';
 import studentService from '../services/studentService.js';
 import dashboardService from '../services/dashboardService.js';
 import useFetch from '../hooks/useFetch.js';
 import useDebounce from '../hooks/useDebounce.js';
 import { useToast } from '../context/ToastContext.jsx';
 import PageHeader, { Page } from '../components/common/PageHeader.jsx';
-import Pagination from '../components/common/Pagination.jsx';
+import Pagination, { PAGE_SIZE_OPTIONS } from '../components/common/Pagination.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../components/common/States.jsx';
 import StudentsTable from '../components/students/StudentsTable.jsx';
 import ArchiveStudentModal from '../components/students/ArchiveStudentModal.jsx';
@@ -17,9 +17,13 @@ const GenerateRegisterModal = lazy(() => import('../components/students/Generate
 const StudentsListPdfModal = lazy(() => import('../components/students/StudentsListPdfModal.jsx'));
 const StudentPdfModal = lazy(() => import('../components/students/StudentPdfModal.jsx'));
 const MoveStudentsModal = lazy(() => import('../components/students/MoveStudentsModal.jsx'));
-const BulkImportModal = lazy(() => import('../components/students/BulkImportModal.jsx'));
 
-const LIMIT = 10;
+const DEFAULT_LIMIT = 10;
+
+function parseLimit(value) {
+  const n = Number(value);
+  return PAGE_SIZE_OPTIONS.includes(n) ? n : DEFAULT_LIMIT;
+}
 
 export default function Students() {
   const navigate = useNavigate();
@@ -28,7 +32,12 @@ export default function Students() {
 
   const standard = params.get('standard') || '';
   const feeStatus = params.get('feeStatus') || '';
+  const sem = params.get('sem') || '';
+  const batchName = params.get('batchName') || '';
+  const sortBy = params.get('sortBy') || '';
+  const sortDir = params.get('sortDir') || '';
   const page = Math.max(1, Number(params.get('page')) || 1);
+  const limit = parseLimit(params.get('limit'));
   const urlSearch = params.get('search') || '';
 
   // Search box is local state (debounced into the URL) so typing stays responsive
@@ -41,8 +50,15 @@ export default function Students() {
         (prev) => {
           const next = new URLSearchParams(prev);
           Object.entries(patch).forEach(([k, v]) => {
-            if (v === '' || v === null || v === undefined || (k === 'page' && Number(v) <= 1)) next.delete(k);
-            else next.set(k, String(v));
+            if (
+              v === '' ||
+              v === null ||
+              v === undefined ||
+              (k === 'page' && Number(v) <= 1) ||
+              (k === 'limit' && Number(v) === DEFAULT_LIMIT)
+            ) {
+              next.delete(k);
+            } else next.set(k, String(v));
           });
           return next;
         },
@@ -59,8 +75,19 @@ export default function Students() {
   }, [debouncedSearch]);
 
   const { data, loading, error, reload } = useFetch(
-    () => studentService.list({ search: urlSearch, standard, feeStatus, page, limit: LIMIT }),
-    [urlSearch, standard, feeStatus, page],
+    () =>
+      studentService.list({
+        search: urlSearch,
+        standard,
+        feeStatus,
+        sem,
+        batchName,
+        sortBy,
+        sortDir: sortBy ? sortDir || 'asc' : '',
+        page,
+        limit,
+      }),
+    [urlSearch, standard, feeStatus, sem, batchName, sortBy, sortDir, page, limit],
   );
 
   const standardsFetch = useFetch(() => dashboardService.getStandards(), []);
@@ -75,7 +102,6 @@ export default function Students() {
   const [registerOpen, setRegisterOpen] = useState(false);
   const [listPdfOpen, setListPdfOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
-  const [bulkOpen, setBulkOpen] = useState(false);
 
   const archived = (student) => {
     toast.success(` was moved to Former Students.`);
@@ -85,10 +111,14 @@ export default function Students() {
     standardsFetch.reload();
   };
 
-  const hasFilters = Boolean(urlSearch || standard || feeStatus);
+  const hasFilters = Boolean(urlSearch || standard || feeStatus || sem || batchName || sortBy);
   const clearFilters = () => {
     setSearchInput('');
     setParams({}, { replace: true });
+  };
+
+  const onSort = ({ sortBy: nextBy, sortDir: nextDir }) => {
+    updateParams({ sortBy: nextBy, sortDir: nextBy ? nextDir || 'asc' : '', page: 1 });
   };
 
   const students = data?.students || [];
@@ -108,9 +138,6 @@ export default function Students() {
             </button>
             <button type="button" className="btn-secondary" onClick={() => setListPdfOpen(true)}>
               <Download className="h-4 w-4" /> All students PDF
-            </button>
-            <button type="button" className="btn-secondary" onClick={() => setBulkOpen(true)}>
-              <FileSpreadsheet className="h-4 w-4" /> Bulk add
             </button>
             <Link to="/students/new" className="btn-primary">
               <Plus className="h-4 w-4" /> Add Student
@@ -158,6 +185,26 @@ export default function Students() {
               </option>
             ))}
           </select>
+          <select
+            className="input lg:w-36"
+            value={sem}
+            onChange={(e) => updateParams({ sem: e.target.value, page: 1 })}
+            aria-label="Filter by semester"
+          >
+            <option value="">All sem</option>
+            <option value="1">Sem 1</option>
+            <option value="2">Sem 2</option>
+          </select>
+          <select
+            className="input lg:w-36"
+            value={batchName}
+            onChange={(e) => updateParams({ batchName: e.target.value, page: 1 })}
+            aria-label="Filter by batch"
+          >
+            <option value="">All batches</option>
+            <option value="A">Batch A</option>
+            <option value="B">Batch B</option>
+          </select>
           {hasFilters && (
             <button type="button" className="btn-ghost" onClick={clearFilters}>
               <X className="h-4 w-4" /> Clear
@@ -197,6 +244,9 @@ export default function Students() {
           <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
             <StudentsTable
               students={students}
+              sortBy={sortBy}
+              sortDir={sortDir || 'asc'}
+              onSort={onSort}
               onView={(s) => navigate(`/students/${s.id}`)}
               onForm={(s) => navigate(`/students/${s.id}/form`)}
               onEdit={(s) => navigate(`/students/${s.id}/edit`)}
@@ -207,8 +257,9 @@ export default function Students() {
               page={data.page}
               totalPages={data.totalPages}
               total={data.total}
-              limit={data.limit}
+              limit={limit}
               onChange={(p) => updateParams({ page: p })}
+              onLimitChange={(nextLimit) => updateParams({ limit: nextLimit, page: 1 })}
             />
           </div>
         )}
@@ -229,16 +280,6 @@ export default function Students() {
           <MoveStudentsModal
             open
             onClose={() => setMoveOpen(false)}
-            onDone={() => {
-              reload();
-              standardsFetch.reload();
-            }}
-          />
-        ) : null}
-        {bulkOpen ? (
-          <BulkImportModal
-            open
-            onClose={() => setBulkOpen(false)}
             onDone={() => {
               reload();
               standardsFetch.reload();

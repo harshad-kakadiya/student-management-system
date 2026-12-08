@@ -6,13 +6,13 @@ import useFetch from '../hooks/useFetch.js';
 import useDebounce from '../hooks/useDebounce.js';
 import { useToast } from '../context/ToastContext.jsx';
 import PageHeader, { Page } from '../components/common/PageHeader.jsx';
-import Pagination from '../components/common/Pagination.jsx';
+import Pagination, { PAGE_SIZE_OPTIONS } from '../components/common/Pagination.jsx';
 import { ConfirmDialog } from '../components/common/Modal.jsx';
 import { Avatar } from '../components/common/Badges.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../components/common/States.jsx';
 import { formatCurrency, formatDate, getErrorMessage } from '../utils/helpers.js';
 
-const LIMIT = 10;
+const DEFAULT_LIMIT = 10;
 
 export default function FormerStudents() {
   const navigate = useNavigate();
@@ -20,12 +20,13 @@ export default function FormerStudents() {
   const [searchInput, setSearchInput] = useState('');
   const search = useDebounce(searchInput.trim(), 350);
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
 
-  useEffect(() => setPage(1), [search]);
+  useEffect(() => setPage(1), [search, limit]);
 
   const { data, loading, error, reload } = useFetch(
-    () => studentService.list({ status: 'left', search, page, limit: LIMIT }),
-    [search, page],
+    () => studentService.list({ status: 'left', search, page, limit }),
+    [search, page, limit],
   );
 
   const [toRestore, setToRestore] = useState(null);
@@ -159,7 +160,15 @@ export default function FormerStudents() {
                 </tbody>
               </table>
             </div>
-            <Pagination page={data.page} totalPages={data.totalPages} total={data.total} limit={data.limit} onChange={setPage} />
+            <Pagination
+              page={data.page}
+              totalPages={data.totalPages}
+              total={data.total}
+              limit={limit}
+              onChange={setPage}
+              pageSizeOptions={PAGE_SIZE_OPTIONS}
+              onLimitChange={setLimit}
+            />
           </div>
         )}
       </div>

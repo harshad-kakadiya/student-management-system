@@ -1,17 +1,71 @@
 import { useEffect, useRef, useState } from 'react';
-import ReactCrop, { convertToPixelCrop } from 'react-image-crop';
+import ReactCrop, { centerCrop, convertToPixelCrop, makeAspectCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
 import Modal from './Modal.jsx';
 import { Spinner } from './States.jsx';
 
-const FULL_CROP = { unit: '%', x: 0, y: 0, width: 100, height: 100 };
+/** Admission-form photo slot (119×132) — crop frame matches printed form. */
+export const PHOTO_CROP_ASPECT = 119 / 132;
 
-function isFullCrop(crop) {
-  if (!crop?.width || !crop?.height) return false;
-  if (crop.unit === '%') {
-    return (crop.x ?? 0) <= 0.75 && (crop.y ?? 0) <= 0.75 && crop.width >= 99 && crop.height >= 99;
+function maxAspectCrop(mediaWidth, mediaHeight) {
+  return centerCrop(
+    makeAspectCrop({ unit: '%', width: 100 }, PHOTO_CROP_ASPECT, mediaWidth, mediaHeight),
+    mediaWidth,
+    mediaHeight,
+  );
+}
+
+/** Load any photo URL (blob / data / remote) into a File for the cropper. */
+export async function urlToImageFile(url, fileName = 'student-photo.jpg') {
+  if (!url) throw new Error('No photo to crop.');
+
+  const toFile = (blob) => {
+    const type = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg';
+    const base = String(fileName || 'student-photo').replace(/\.[^.]+$/, '') || 'student-photo';
+    const ext = type.includes('png') ? 'png' : 'jpg';
+    return new File([blob], `${base}.${ext}`, { type, lastModified: Date.now() });
+  };
+
+  if (/^(blob:|data:)/i.test(url)) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Could not read the photo.');
+    return toFile(await res.blob());
   }
-  return false;
+
+  try {
+    const res = await fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!res.ok) throw new Error('fetch failed');
+    return toFile(await res.blob());
+  } catch {
+    const blob = await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.referrerPolicy = 'no-referrer';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Could not read the photo.'));
+            return;
+          }
+          ctx.drawImage(img, 0, 0);
+          canvas.toBlob(
+            (b) => (b ? resolve(b) : reject(new Error('Could not read the photo.'))),
+            'image/jpeg',
+            0.95,
+          );
+        } catch (err) {
+          reject(err);
+        }
+      };
+      img.onerror = () => reject(new Error('Could not load the photo for cropping.'));
+      img.src = url;
+    });
+    return toFile(blob);
+  }
 }
 
 export async function getCroppedImageFile(image, crop, fileName = 'student-photo.jpg') {
@@ -52,20 +106,25 @@ export async function getCroppedImageFile(image, crop, fileName = 'student-photo
 
 export default function ImageCropModal({ open, imageSrc, fileName, originalFile, onCancel, onConfirm }) {
   const imgRef = useRef(null);
-  const [crop, setCrop] = useState(FULL_CROP);
+  const [crop, setCrop] = useState(undefined);
   const [previewUrl, setPreviewUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const usingFull = isFullCrop(crop);
+
+  const resetCropToImage = () => {
+    const image = imgRef.current;
+    if (!image?.naturalWidth) return;
+    setCrop(maxAspectCrop(image.naturalWidth, image.naturalHeight));
+  };
 
   useEffect(() => {
     if (!open) {
-      setCrop(FULL_CROP);
+      setCrop(undefined);
       setPreviewUrl('');
       setBusy(false);
       setError('');
     } else {
-      setCrop(FULL_CROP);
+      setCrop(undefined);
       setBusy(false);
       setError('');
     }
@@ -78,11 +137,6 @@ export default function ImageCropModal({ open, imageSrc, fileName, originalFile,
     const run = async () => {
       if (!open) {
         setPreviewUrl('');
-        return;
-      }
-      if (usingFull && originalFile) {
-        url = URL.createObjectURL(originalFile);
-        if (!cancelled) setPreviewUrl(url);
         return;
       }
       const image = imgRef.current;
@@ -106,7 +160,7 @@ export default function ImageCropModal({ open, imageSrc, fileName, originalFile,
       clearTimeout(t);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [open, crop, imageSrc, originalFile, usingFull]);
+  }, [open, crop, imageSrc]);
 
   const finishWithOriginal = () => {
     if (originalFile) onConfirm?.(originalFile);
@@ -117,10 +171,6 @@ export default function ImageCropModal({ open, imageSrc, fileName, originalFile,
     setBusy(true);
     setError('');
     try {
-      if (usingFull && originalFile) {
-        onConfirm?.(originalFile);
-        return;
-      }
       const image = imgRef.current;
       if (!image || !crop?.width) throw new Error('Could not crop the image.');
       onConfirm?.(await getCroppedImageFile(image, crop, fileName));
@@ -145,7 +195,7 @@ export default function ImageCropModal({ open, imageSrc, fileName, originalFile,
             Keep original
           </button>
           <button type="button" className="btn-primary" onClick={apply} disabled={busy || !crop?.width}>
-            {busy && <Spinner className="h-4 w-4" />} {usingFull ? 'Use full photo' : 'Use cropped photo'}
+            {busy && <Spinner className="h-4 w-4" />} Use cropped photo
           </button>
         </>
       }
@@ -153,24 +203,20 @@ export default function ImageCropModal({ open, imageSrc, fileName, originalFile,
       <div className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <p className="max-w-xl text-sm text-ink-muted">
-            Full original image is selected. Drag borders inward only if you want to crop — or tap Keep original.
+            Drag the frame to fit the face. Crop matches the admission-form photo box so the top is not cut in preview.
           </p>
-          <button
-            type="button"
-            className="btn-secondary btn-sm shrink-0"
-            onClick={() => setCrop(FULL_CROP)}
-            disabled={busy || usingFull}
-          >
-            Reset to full image
+          <button type="button" className="btn-secondary btn-sm shrink-0" onClick={resetCropToImage} disabled={busy}>
+            Reset crop
           </button>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_140px]">
-          <div className={`photo-crop-stage ${usingFull ? 'photo-crop-stage--full' : ''}`}>
+          <div className="photo-crop-stage">
             {imageSrc ? (
               <ReactCrop
                 crop={crop}
                 onChange={(next) => setCrop(next)}
+                aspect={PHOTO_CROP_ASPECT}
                 keepSelection
                 minWidth={20}
                 minHeight={20}
@@ -181,26 +227,25 @@ export default function ImageCropModal({ open, imageSrc, fileName, originalFile,
                   key={imageSrc}
                   src={imageSrc}
                   alt="Upload preview"
-                  onLoad={() => setCrop(FULL_CROP)}
+                  onLoad={resetCropToImage}
                   className="photo-crop-image"
                   draggable={false}
+                  {...(/^https?:/i.test(imageSrc) ? { crossOrigin: 'anonymous' } : {})}
                 />
               </ReactCrop>
             ) : null}
           </div>
 
           <div className="flex flex-col items-center gap-2 sm:pt-1">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Result preview</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Form preview</p>
             <div className="flex h-[132px] w-[119px] items-center justify-center overflow-hidden rounded-xl border border-line bg-white shadow-sm">
               {previewUrl ? (
-                <img src={previewUrl} alt="" className="max-h-full max-w-full object-contain" />
+                <img src={previewUrl} alt="" className="h-full w-full object-cover object-top" />
               ) : (
                 <span className="px-2 text-center text-[11px] text-ink-muted">Loading…</span>
               )}
             </div>
-            <p className="text-center text-[11px] text-ink-muted">
-              {usingFull ? 'Original (no crop)' : 'Cropped selection'}
-            </p>
+            <p className="text-center text-[11px] text-ink-muted">Admission photo size</p>
           </div>
         </div>
 

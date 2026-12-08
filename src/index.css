@@ -195,6 +195,19 @@
     @apply px-4 py-3 text-sm text-ink;
   }
 
+  /* Students list: fit columns without forced min-width scrollbar; keep .th look */
+  .students-table-wrap {
+    overflow-x: auto;
+  }
+  .students-table {
+    width: 100%;
+    table-layout: auto;
+  }
+  .students-table .th,
+  .students-table .td {
+    @apply px-3;
+  }
+
   /* Form workspace section cards */
   .sec-card {
     @apply mb-4 rounded-xl border border-line bg-white p-4 shadow-card;
@@ -345,8 +358,8 @@
   top: 216px;
   width: 119px;
   height: 132px;
-  object-fit: contain;
-  object-position: center;
+  object-fit: cover;
+  object-position: center top;
   background: #fff;
   border-radius: 14px;
 }
@@ -660,9 +673,10 @@
 /* —— Classic drag-handle photo cropper (react-image-crop) —— */
 .photo-crop-stage {
   display: flex;
-  max-height: min(58vh, 480px);
+  max-height: min(62vh, 520px);
   min-height: 280px;
-  align-items: center;
+  /* flex-start (not center): center + overflow clips the top of tall photos */
+  align-items: flex-start;
   justify-content: center;
   overflow: auto;
   border-radius: 1rem;
@@ -675,13 +689,16 @@
   background-color: #f4f6f8;
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-  padding: 1.5rem;
+  /* Extra pad so N/S/corner drag handles stay inside the stage */
+  padding: 1.75rem;
   box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
 
 .photo-crop-stage .ReactCrop {
-  overflow: visible;
+  overflow: visible !important;
   max-width: 100%;
+  /* Keep crop chrome (handles) clear of the scroll clip edge */
+  margin: 2px;
 }
 
 .photo-react-crop {
@@ -693,8 +710,9 @@
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: min(48vh, 400px);
+  max-height: min(52vh, 440px);
   object-fit: contain;
+  object-position: center top;
   user-select: none;
 }
 
@@ -723,6 +741,7 @@
   border: 2px solid #0b1f3a;
   border-radius: 2px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  z-index: 5;
 }
 
 .photo-crop-stage .ReactCrop__drag-handle::after {
@@ -743,7 +762,16 @@
 .photo-crop-stage .ord-e,
 .photo-crop-stage .ord-s,
 .photo-crop-stage .ord-w {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
+}
+
+/* Keep top/bottom edge handles visible and easy to grab */
+.photo-crop-stage .ord-n {
+  margin-top: -1px;
+}
+
+.photo-crop-stage .ord-s {
+  margin-bottom: -1px;
 }
 
