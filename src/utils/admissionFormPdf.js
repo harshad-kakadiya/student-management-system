@@ -140,6 +140,20 @@ export async function buildFormPdfBytes(data) {
   return canvasesToPdfBytes(page1, page2);
 }
 
+/** Download the same filled admission form shown in create / edit preview (2 pages). */
+export async function downloadAdmissionFormPdf(data, studentMeta = {}) {
+  const payload = withFeeSnapshot(data || {}, studentMeta);
+  if (!payload.name && !payload.formNo && !payload.firstName) {
+    throw new Error('Add at least a student name before downloading the form.');
+  }
+  const pdfBytes = await buildFormPdfBytes(payload);
+  const slug = pdfFileSlug(payload.name || `${payload.firstName || ''} ${payload.surname || ''}`.trim(), payload.formNo);
+  const formPart = payload.formNo ? `${payload.formNo}-` : '';
+  const filename = `Admission-Form-${formPart}${slug}.pdf`;
+  triggerDownload(pdfBytes, filename, 'application/pdf');
+  return filename;
+}
+
 /** Ensure fee table has at least one useful row for the printed form. */
 export function withFeeSnapshot(formData, student = {}) {
   const next = {

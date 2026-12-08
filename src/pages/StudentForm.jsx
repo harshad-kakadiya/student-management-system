@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, ArrowLeft, Eye, Pencil, Save, UserRound } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Download, Eye, Pencil, Save, UserRound } from 'lucide-react';
 import studentService from '../services/studentService.js';
 import paymentService from '../services/paymentService.js';
 import settingsService from '../services/settingsService.js';
@@ -14,6 +14,7 @@ import StudentFormFields from '../components/students/StudentFormFields.jsx';
 import FormPreviewPane from '../components/students/FormPreviewPane.jsx';
 import { ErrorState, LoadingState, Spinner } from '../components/common/States.jsx';
 import { admissionFromStudent, buildStudentPayload, createEmptyForm, studentFormSchema, toAmount } from '../utils/studentForm.js';
+import { downloadAdmissionFormPdf } from '../utils/admissionFormPdf.js';
 import { getErrorMessage, getId } from '../utils/helpers.js';
 
 const MODE_META = {
@@ -102,6 +103,20 @@ function StudentWorkspace({ mode, id, student }) {
   }, [readOnly, mode, termLocked, feeMaster, values.std, values.sem, values.discount, values.carriedIn, values.baseFee, values.totalFee, initial, setValue]);
 
   const [tab, setTab] = useState('edit'); // mobile only: edit | preview
+  const [pdfBusy, setPdfBusy] = useState(false);
+
+  const downloadFormPdf = async () => {
+    if (pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      await downloadAdmissionFormPdf(values, student || {});
+      toast.success('Admission form PDF downloaded.');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not download the admission form PDF.'));
+    } finally {
+      setPdfBusy(false);
+    }
+  };
   const [photoFile, setPhotoFile] = useState(null);
   const [clearedPhoto, setClearedPhoto] = useState(false);
   const [draftPayments, setDraftPayments] = useState([]);
@@ -244,7 +259,11 @@ function StudentWorkspace({ mode, id, student }) {
             {student && <p className="truncate text-xs text-ink-muted">{student.fullName}</p>}
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="btn-secondary" onClick={downloadFormPdf} disabled={pdfBusy || submitting}>
+            {pdfBusy ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+            Download PDF
+          </button>
           {readOnly ? (
             <>
               <Link to={`/students/${id}`} className="btn-secondary">

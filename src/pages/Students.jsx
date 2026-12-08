@@ -11,11 +11,12 @@ import Pagination, { PAGE_SIZE_OPTIONS } from '../components/common/Pagination.j
 import { EmptyState, ErrorState, LoadingState } from '../components/common/States.jsx';
 import StudentsTable from '../components/students/StudentsTable.jsx';
 import ArchiveStudentModal from '../components/students/ArchiveStudentModal.jsx';
-import { FEE_STATUSES, compareStandards, formatStandard } from '../utils/helpers.js';
+import { FEE_STATUSES, compareStandards, formatStandard, getErrorMessage } from '../utils/helpers.js';
+import { admissionFromStudent } from '../utils/studentForm.js';
+import { downloadAdmissionFormPdf } from '../utils/admissionFormPdf.js';
 
 const GenerateRegisterModal = lazy(() => import('../components/students/GenerateRegisterModal.jsx'));
 const StudentsListPdfModal = lazy(() => import('../components/students/StudentsListPdfModal.jsx'));
-const StudentPdfModal = lazy(() => import('../components/students/StudentPdfModal.jsx'));
 const MoveStudentsModal = lazy(() => import('../components/students/MoveStudentsModal.jsx'));
 
 const DEFAULT_LIMIT = 10;
@@ -98,10 +99,24 @@ export default function Students() {
   }, [standardsFetch.data, standard]);
 
   const [toArchive, setToArchive] = useState(null);
-  const [pdfStudent, setPdfStudent] = useState(null);
+  const [formPdfBusyId, setFormPdfBusyId] = useState('');
   const [registerOpen, setRegisterOpen] = useState(false);
   const [listPdfOpen, setListPdfOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
+
+  const downloadFormPdf = async (student) => {
+    if (!student?.id || formPdfBusyId) return;
+    setFormPdfBusyId(student.id);
+    try {
+      const full = await studentService.get(student.id);
+      await downloadAdmissionFormPdf(admissionFromStudent(full), full);
+      toast.success('Admission form PDF downloaded.');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not download the admission form PDF.'));
+    } finally {
+      setFormPdfBusyId('');
+    }
+  };
 
   const archived = (student) => {
     toast.success(` was moved to Former Students.`);
@@ -250,7 +265,8 @@ export default function Students() {
               onView={(s) => navigate(`/students/${s.id}`)}
               onForm={(s) => navigate(`/students/${s.id}/form`)}
               onEdit={(s) => navigate(`/students/${s.id}/edit`)}
-              onDownload={setPdfStudent}
+              onDownload={downloadFormPdf}
+              downloadingId={formPdfBusyId}
               onArchive={setToArchive}
             />
             <Pagination
@@ -273,7 +289,6 @@ export default function Students() {
       />
 
       <Suspense fallback={null}>
-        {pdfStudent ? <StudentPdfModal open student={pdfStudent} onClose={() => setPdfStudent(null)} /> : null}
         {listPdfOpen ? <StudentsListPdfModal open onClose={() => setListPdfOpen(false)} /> : null}
         {registerOpen ? <GenerateRegisterModal open onClose={() => setRegisterOpen(false)} /> : null}
         {moveOpen ? (
