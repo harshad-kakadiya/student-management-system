@@ -234,7 +234,25 @@ function StudentWorkspace({ mode, id, student }) {
     }
   };
 
-  const onInvalid = () => setServerError('Please fix the highlighted fields before saving.');
+  const onInvalid = (fieldErrors) => {
+    setServerError('Please fix the highlighted fields before saving.');
+    setTab('edit');
+    const names = Object.keys(fieldErrors || {});
+    if (!names.length) return;
+    // Prefer the first invalid control in form order so the user lands on the right field.
+    const formEl = document.getElementById('student-form');
+    const ordered = formEl
+      ? [...formEl.querySelectorAll('[name]')].map((el) => el.getAttribute('name')).filter(Boolean)
+      : [];
+    const first = ordered.find((name) => names.includes(name)) || names[0];
+    form.setFocus(first, { shouldSelect: true });
+    requestAnimationFrame(() => {
+      const el =
+        formEl?.querySelector(`[name="${CSS.escape(first)}"]`) ||
+        document.querySelector(`[name="${CSS.escape(first)}"]`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  };
 
   const hasErrors = Object.keys(errors).length > 0;
 

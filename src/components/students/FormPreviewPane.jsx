@@ -1,10 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { AdmissionSheet, ResultSheet } from './sheets.jsx';
-import { downloadAdmissionFormPdf } from '../../utils/admissionFormPdf.js';
-import { useToast } from '../../context/ToastContext.jsx';
-import { getErrorMessage } from '../../utils/helpers.js';
-import { Spinner } from '../common/States.jsx';
 
 const PAPER_W = 724;
 const PAPER_H = 1024;
@@ -15,10 +11,8 @@ const PAPER_H = 1024;
  * To swap in different sheets pass `PageOne` / `PageTwo` components that accept `{ data }`.
  */
 export default function FormPreviewPane({ data, PageOne = AdmissionSheet, PageTwo = ResultSheet, className = '' }) {
-  const toast = useToast();
   const [zoom, setZoom] = useState(1);
   const [paneWidth, setPaneWidth] = useState(860);
-  const [downloading, setDownloading] = useState(false);
   const paneRef = useRef(null);
 
   useEffect(() => {
@@ -33,19 +27,6 @@ export default function FormPreviewPane({ data, PageOne = AdmissionSheet, PageTw
   const fitScale = useMemo(() => Math.min(1.15, Math.max(0.42, (paneWidth - 56) / PAPER_W)), [paneWidth]);
   const scale = fitScale * zoom;
 
-  const handleDownloadPdf = async () => {
-    if (downloading) return;
-    setDownloading(true);
-    try {
-      await downloadAdmissionFormPdf(data);
-      toast.success('Admission form PDF downloaded.');
-    } catch (err) {
-      toast.error(getErrorMessage(err, 'Could not download the admission form PDF.'));
-    } finally {
-      setDownloading(false);
-    }
-  };
-
   return (
     <section className={`preview-pane ${className}`} ref={paneRef} aria-label="Live form preview">
       <div className="preview-toolbar">
@@ -54,16 +35,6 @@ export default function FormPreviewPane({ data, PageOne = AdmissionSheet, PageTw
           <span>Updates as you type</span>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="btn-secondary btn-sm inline-flex items-center gap-1.5"
-            onClick={handleDownloadPdf}
-            disabled={downloading}
-            title="Download filled admission form as PDF"
-          >
-            {downloading ? <Spinner className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
-            Download PDF
-          </button>
           <div className="zoom">
             <button type="button" onClick={() => setZoom((v) => Math.max(0.7, Number((v - 0.1).toFixed(2))))} aria-label="Zoom out">
               <Minus size={14} />

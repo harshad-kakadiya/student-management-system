@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import { assetUrl, toDateInput } from './helpers.js';
+import { assetUrl, DEFAULT_STD_OPTIONS, toDateInput } from './helpers.js';
 
 /* ------------------------------------------------------------------ *
  * Admission form shape (mirrors existing app's FormData) + MVP extras
  * ------------------------------------------------------------------ */
 
 export const SUBJECTS = ['Maths', 'Science', 'English', 'S.S', 'Gujarati', 'Hindi'];
-/** Academic order: Junior KG → Senior KG → Std 1–8 */
-export const STD_OPTIONS = ['JKG', 'SKG', '1', '2', '3', '4', '5', '6', '7', '8'];
+/** Fallback only — prefer useStandards().standards in UI. */
+export const STD_OPTIONS = DEFAULT_STD_OPTIONS;
 export const SEM_OPTIONS = ['1', '2'];
 
 const emptyMarks = () =>
@@ -192,10 +192,10 @@ export const studentFormSchema = z
     contactNumber: tenDigits,
     fatherMobile: tenDigits,
     motherMobile: tenDigits,
-    std: z.enum(STD_OPTIONS, { message: 'Select a standard (JKG, SKG, or 1 to 8)' }),
+    std: z.string().trim().min(1, 'Select a standard'),
     sem: z.enum(SEM_OPTIONS, { message: 'Select a semester' }),
     pincode: z.string().regex(/^(\d{5,6})?$/, 'Enter a valid pincode'),
-    batchName: z.enum(['', 'A', 'B']).optional(),
+    batchName: z.enum(['A', 'B'], { message: 'Select batch A or B' }),
     batchTiming: z.string().optional(),
     baseFee: z.string().optional(),
     totalFee: z.string().optional(),

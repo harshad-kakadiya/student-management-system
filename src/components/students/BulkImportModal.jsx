@@ -3,6 +3,7 @@ import { Download, FileSpreadsheet, Upload } from 'lucide-react';
 import Modal from '../common/Modal.jsx';
 import { Spinner } from '../common/States.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
+import { useStandards } from '../../context/StandardsContext.jsx';
 import studentService from '../../services/studentService.js';
 import { buildStudentPayload } from '../../utils/studentForm.js';
 import { downloadSampleExcel, isExcelFile, parseStudentsExcel } from '../../utils/bulkExcel.js';
@@ -11,6 +12,7 @@ import { getErrorMessage, normalizeStudent } from '../../utils/helpers.js';
 
 export default function BulkImportModal({ open, onClose, onDone }) {
   const toast = useToast();
+  const { standards: STD_OPTIONS } = useStandards();
   const fileRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -53,7 +55,7 @@ export default function BulkImportModal({ open, onClose, onDone }) {
 
     try {
       const buffer = await file.arrayBuffer();
-      const parsed = parseStudentsExcel(buffer);
+      const parsed = parseStudentsExcel(buffer, { standards: STD_OPTIONS });
       const parseErrors = [...parsed.errors];
 
       if (!parsed.rows.length) {
@@ -146,7 +148,7 @@ export default function BulkImportModal({ open, onClose, onDone }) {
     >
       <div className="space-y-5">
         <p className="text-sm leading-relaxed text-ink-muted">
-          Download the sample Excel, fill one student per row (First Name, Surname, Std JKG/SKG/1–8, Sem 1 or 2 required), then
+          Download the sample Excel, fill one student per row (First Name, Surname, Std from Settings, Sem 1 or 2 required), then
           upload it. Each valid row is saved, and filled admission form PDFs for successful students download as a ZIP.
         </p>
 

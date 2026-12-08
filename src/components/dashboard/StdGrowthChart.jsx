@@ -1,9 +1,9 @@
 /**
  * Full-width grouped bars: each Standard, last year vs this year.
  */
-import { compareStandards, formatStandard } from '../../utils/helpers.js';
+import { compareStandards as compareStandardsDefault, formatStandard } from '../../utils/helpers.js';
 
-export function buildStdGrowthRows(rows = []) {
+export function buildStdGrowthRows(rows = [], compareStandards = compareStandardsDefault) {
   const years = [...new Set(rows.map((r) => r.academicYear).filter(Boolean))].sort();
   if (!years.length) return { lastYear: '', thisYear: '', rows: [] };
 

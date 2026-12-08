@@ -63,20 +63,20 @@ export default function StudentPdfModal({ open, student, onClose }) {
     <Modal
       open
       title="Student PDF"
-      size="sm"
+      size="md"
       onClose={busy ? undefined : onClose}
       footer={
-        <>
-          <button type="button" className="btn-secondary" onClick={onClose} disabled={!!busy}>
+        <div className="flex w-full flex-nowrap items-center justify-end gap-2">
+          <button type="button" className="btn-secondary shrink-0" onClick={onClose} disabled={!!busy}>
             Cancel
           </button>
-          <button type="button" className="btn-secondary" onClick={() => run('print')} disabled={!anySelected || !!busy}>
+          <button type="button" className="btn-secondary shrink-0" onClick={() => run('print')} disabled={!anySelected || !!busy}>
             {busy === 'print' ? <Spinner className="h-4 w-4" /> : <Printer className="h-4 w-4" />} Print
           </button>
-          <button type="button" className="btn-primary" onClick={() => run('download')} disabled={!anySelected || !!busy}>
+          <button type="button" className="btn-primary shrink-0" onClick={() => run('download')} disabled={!anySelected || !!busy}>
             {busy === 'download' ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" />} Download PDF
           </button>
-        </>
+        </div>
       }
     >
       <p className="mb-1 text-sm font-semibold text-ink">{student.fullName}</p>

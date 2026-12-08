@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowRight, CheckCircle2, GraduationCap, Layers } from '
 import Modal from '../common/Modal.jsx';
 import { Spinner } from '../common/States.jsx';
 import feeService from '../../services/feeService.js';
-import { STD_OPTIONS } from '../../utils/studentForm.js';
+import { useStandards } from '../../context/StandardsContext.jsx';
 import { formatCurrency, formatStandard, getErrorMessage } from '../../utils/helpers.js';
 
 const ACTIONS = [
@@ -17,7 +17,7 @@ const ACTIONS = [
     id: 'promote',
     icon: GraduationCap,
     title: 'Next standard (year-end)',
-    text: 'Moves Sem 2 students to Sem 1 of the next standard. Std 8 students pass out. Start the new academic year in Fee Master first.',
+    text: 'Moves Sem 2 students to Sem 1 of the next standard. Students in the last standard pass out. Start the new academic year in Fee Master first.',
   },
 ];
 
@@ -26,6 +26,7 @@ const ACTIONS = [
  * Fees stay exact: nothing is moved without the admin's explicit answer about pending fees.
  */
 export default function MoveStudentsModal({ open, onClose, onDone }) {
+  const { standards: STD_OPTIONS } = useStandards();
   const [step, setStep] = useState('choose'); // choose | preview | result
   const [type, setType] = useState('sem');
   const [standards, setStandards] = useState([]);

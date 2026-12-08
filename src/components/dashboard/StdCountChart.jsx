@@ -1,4 +1,5 @@
-import { compareStandards, formatStandard } from '../../utils/helpers.js';
+import { useStandards } from '../../context/StandardsContext.jsx';
+import { formatStandard } from '../../utils/helpers.js';
 
 const PALETTE = ['#0B1F3A', '#C4A35A', '#1B3A66', '#9A7B3A', '#334155', '#D4B56E', '#12294A', '#B8954A', '#5B4B2A', '#8A7350'];
 
@@ -24,6 +25,7 @@ function arcPath(cx, cy, rOuter, rInner, startAngle, endAngle) {
 
 /** Donut chart: active students per standard. */
 export default function StdCountChart({ standards = [] }) {
+  const { compareStandards } = useStandards();
   const rows = [...standards]
     .map((s) => ({
       standard: String(s.standard ?? ''),

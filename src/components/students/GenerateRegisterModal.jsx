@@ -9,6 +9,7 @@ import { REGISTER_BRAND, withBranding } from '../../config/brand.js';
 import settingsService from '../../services/settingsService.js';
 import RegisterHeader, { HEADER_H, HEADER_W } from './RegisterHeader.jsx';
 import { renderHeaderPng } from './registerHeaderRaster.js';
+import { useStandards } from '../../context/StandardsContext.jsx';
 import { formatStandard, getErrorMessage } from '../../utils/helpers.js';
 
 const DAY_COLS = Array.from({ length: 32 }, (_, i) => i + 1); // 1–31 labeled; 32nd header blank
@@ -48,6 +49,19 @@ function registerName(s) {
   return built || titleCaseName(s.fullName) || '—';
 }
 
+function batchLabel(s) {
+  return String(s.batchName || '').trim();
+}
+
+/** A → 0, B → 1, other batches follow alphabetically, no batch last. */
+function batchRank(s) {
+  const b = batchLabel(s).toUpperCase();
+  if (!b) return 1e6;
+  if (b === 'A') return 0;
+  if (b === 'B') return 1;
+  return 2 + b.charCodeAt(0) / 1000;
+}
+
 function monthLabel(ym) {
   const [y, m] = ym.split('-').map(Number);
   return new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'long', year: 'numeric' });
@@ -72,6 +86,7 @@ async function fetchAllForStandard(standard) {
 }
 
 export default function GenerateRegisterModal({ open, onClose }) {
+  const { compareStandards } = useStandards();
   const [step, setStep] = useState('select');
   const [selected, setSelected] = useState(() => new Set());
   const [month, setMonth] = useState(currentYearMonth);
@@ -94,7 +109,7 @@ export default function GenerateRegisterModal({ open, onClose }) {
         const names = list
           .filter((s) => s.studentCount > 0)
           .map((s) => String(s.standard))
-          .sort((a, b) => Number(a) - Number(b));
+          .sort(compareStandards);
         setStandards(names);
         // Drop any previously selected standard that no longer has students.
         setSelected((prev) => new Set([...prev].filter((s) => names.includes(s))));
@@ -104,7 +119,7 @@ export default function GenerateRegisterModal({ open, onClose }) {
     return () => {
       active = false;
     };
-  }, [open]);
+  }, [open, compareStandards]);
 
   const reset = useCallback(() => {
     setStep('select');
@@ -196,22 +211,25 @@ export default function GenerateRegisterModal({ open, onClose }) {
     y += metaH + 3;
     doc.setTextColor(0);
 
-    const head = ['Student name', 'Contact', ...DAY_COLS.map((d) => (d === 32 ? '' : String(d)))];
+    const head = ['Student name', 'Batch', 'Contact', ...DAY_COLS.map((d) => (d === 32 ? '' : String(d)))];
     const body = students.map((s) => [
       registerName(s),
+      batchLabel(s) || '—',
       String(s.motherMobile || '—'),
       ...DAY_COLS.map(() => ''),
     ]);
 
     const nameW = usableW * 0.16;
+    const batchW = usableW * 0.04;
     const contactW = usableW * 0.08;
-    const dayW = (usableW - nameW - contactW) / 32;
+    const dayW = (usableW - nameW - batchW - contactW) / 32;
     const columnStyles = {
       0: { cellWidth: nameW, halign: 'left', fontStyle: 'bold', fontSize: 9.5 },
-      1: { cellWidth: contactW, halign: 'left', fontStyle: 'bold', fontSize: 9 },
+      1: { cellWidth: batchW, halign: 'center', fontStyle: 'bold', fontSize: 9 },
+      2: { cellWidth: contactW, halign: 'left', fontStyle: 'bold', fontSize: 9 },
     };
     for (let i = 0; i < 32; i += 1) {
-      columnStyles[i + 2] = { cellWidth: dayW, halign: 'center', fontSize: 8 };
+      columnStyles[i + 3] = { cellWidth: dayW, halign: 'center', fontSize: 8 };
     }
 
     autoTable(doc, {
@@ -295,8 +313,12 @@ export default function GenerateRegisterModal({ open, onClose }) {
         .flat()
         .filter((s) => allowed.has(String(s.standard ?? s.std ?? '')))
         .sort((a, b) => {
-          const sa = Number(a.standard) - Number(b.standard);
+          const sa = compareStandards(a.standard, b.standard);
           if (sa !== 0) return sa;
+          // Batch A first, then B, then any other batch; students without a batch last.
+          const ba = batchRank(a);
+          const bb = batchRank(b);
+          if (ba !== bb) return ba - bb;
           return String(a.fullName || '').localeCompare(String(b.fullName || ''), undefined, { sensitivity: 'base' });
         });
       setStudents(merged);
@@ -451,6 +473,7 @@ export default function GenerateRegisterModal({ open, onClose }) {
             <table className="register-table w-full border-collapse table-fixed">
               <colgroup>
                 <col className="register-col-name" />
+                <col className="register-col-batch" />
                 <col className="register-col-mobile" />
                 {DAY_COLS.map((d) => (
                   <col key={d} className="register-col-day" />
@@ -459,6 +482,7 @@ export default function GenerateRegisterModal({ open, onClose }) {
               <thead>
                 <tr>
                   <th className="register-th register-th-name">Student name</th>
+                  <th className="register-th register-th-batch">Batch</th>
                   <th className="register-th register-th-contact">Contact</th>
                   {DAY_COLS.map((d) => (
                     <th key={d} className="register-th register-th-day">
@@ -471,6 +495,7 @@ export default function GenerateRegisterModal({ open, onClose }) {
                 {students.map((s) => (
                   <tr key={s.id}>
                     <td className="register-td register-td-name">{registerName(s)}</td>
+                    <td className="register-td register-td-batch">{batchLabel(s) || '—'}</td>
                     <td className="register-td register-td-contact">{s.motherMobile || '—'}</td>
                     {DAY_COLS.map((d) => (
                       <td key={d} className="register-td register-day-cell" />

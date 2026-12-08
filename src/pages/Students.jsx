@@ -11,10 +11,12 @@ import Pagination, { PAGE_SIZE_OPTIONS } from '../components/common/Pagination.j
 import { EmptyState, ErrorState, LoadingState } from '../components/common/States.jsx';
 import StudentsTable from '../components/students/StudentsTable.jsx';
 import ArchiveStudentModal from '../components/students/ArchiveStudentModal.jsx';
-import { FEE_STATUSES, compareStandards, formatStandard, getErrorMessage } from '../utils/helpers.js';
+import { FEE_STATUSES, formatStandard, getErrorMessage } from '../utils/helpers.js';
+import { useStandards } from '../context/StandardsContext.jsx';
 import { admissionFromStudent } from '../utils/studentForm.js';
 import { downloadAdmissionFormPdf } from '../utils/admissionFormPdf.js';
 
+const StudentPdfModal = lazy(() => import('../components/students/StudentPdfModal.jsx'));
 const GenerateRegisterModal = lazy(() => import('../components/students/GenerateRegisterModal.jsx'));
 const StudentsListPdfModal = lazy(() => import('../components/students/StudentsListPdfModal.jsx'));
 const MoveStudentsModal = lazy(() => import('../components/students/MoveStudentsModal.jsx'));
@@ -29,6 +31,7 @@ function parseLimit(value) {
 export default function Students() {
   const navigate = useNavigate();
   const toast = useToast();
+  const { compareStandards } = useStandards();
   const [params, setParams] = useSearchParams();
 
   const standard = params.get('standard') || '';
@@ -96,9 +99,10 @@ export default function Students() {
     const set = new Set((standardsFetch.data || []).map((s) => String(s.standard)));
     if (standard) set.add(standard);
     return [...set].sort(compareStandards);
-  }, [standardsFetch.data, standard]);
+  }, [standardsFetch.data, standard, compareStandards]);
 
   const [toArchive, setToArchive] = useState(null);
+  const [pdfStudent, setPdfStudent] = useState(null);
   const [formPdfBusyId, setFormPdfBusyId] = useState('');
   const [registerOpen, setRegisterOpen] = useState(false);
   const [listPdfOpen, setListPdfOpen] = useState(false);
@@ -265,7 +269,8 @@ export default function Students() {
               onView={(s) => navigate(`/students/${s.id}`)}
               onForm={(s) => navigate(`/students/${s.id}/form`)}
               onEdit={(s) => navigate(`/students/${s.id}/edit`)}
-              onDownload={downloadFormPdf}
+              onDownload={setPdfStudent}
+              onFormPdf={downloadFormPdf}
               downloadingId={formPdfBusyId}
               onArchive={setToArchive}
             />
@@ -289,6 +294,7 @@ export default function Students() {
       />
 
       <Suspense fallback={null}>
+        {pdfStudent ? <StudentPdfModal open student={pdfStudent} onClose={() => setPdfStudent(null)} /> : null}
         {listPdfOpen ? <StudentsListPdfModal open onClose={() => setListPdfOpen(false)} /> : null}
         {registerOpen ? <GenerateRegisterModal open onClose={() => setRegisterOpen(false)} /> : null}
         {moveOpen ? (

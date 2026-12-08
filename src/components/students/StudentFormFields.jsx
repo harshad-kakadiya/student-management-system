@@ -4,9 +4,10 @@ import { TextField } from '../common/FormField.jsx';
 import FeeRecordPanel from '../fees/FeeRecordPanel.jsx';
 import ImageCropModal, { urlToImageFile } from '../common/ImageCropModal.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { CAPITALIZED_FIELDS, SEM_OPTIONS, STD_OPTIONS, SUBJECTS, capFirst, toAmount } from '../../utils/studentForm.js';
+import { CAPITALIZED_FIELDS, SEM_OPTIONS, SUBJECTS, capFirst, toAmount } from '../../utils/studentForm.js';
 import { formatCurrency, formatStandard } from '../../utils/helpers.js';
 import { wrapNoteLines } from '../../utils/notes.js';
+import { useStandards } from '../../context/StandardsContext.jsx';
 
 export function Section({ title, hint, children }) {
   return (
@@ -210,6 +211,7 @@ export default function StudentFormFields({
   const { register, setValue, formState } = form;
   const { errors } = formState;
   const readOnly = mode === 'view';
+  const { standards: STD_OPTIONS } = useStandards();
 
   // Text fields: the first letter is capitalised automatically as the user types.
   const reg = (name, options) => {
@@ -316,7 +318,7 @@ export default function StudentFormFields({
           </div>
         </Grid2>
         <Grid2>
-          <TextField as="select" label="Batch name" {...register('batchName')}>
+          <TextField as="select" label="Batch name *" error={err('batchName')} {...register('batchName')}>
             <option value="">Select batch</option>
             <option value="A">A</option>
             <option value="B">B</option>

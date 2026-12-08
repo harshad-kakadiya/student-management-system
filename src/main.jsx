@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ConfirmProvider } from './context/ConfirmContext.jsx';
 import { NotificationProvider } from './context/NotificationContext.jsx';
+import { StandardsProvider } from './context/StandardsContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import './index.css';
 
@@ -14,9 +15,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <ToastProvider>
         <ConfirmProvider>
           <AuthProvider>
-            <NotificationProvider>
-              <App />
-            </NotificationProvider>
+            <StandardsProvider>
+              <NotificationProvider>
+                <App />
+              </NotificationProvider>
+            </StandardsProvider>
           </AuthProvider>
         </ConfirmProvider>
       </ToastProvider>

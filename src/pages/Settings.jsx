@@ -1,14 +1,16 @@
 import { useSearchParams } from 'react-router-dom';
-import { IndianRupee, KeyRound, Palette, UserCircle2 } from 'lucide-react';
+import { BookOpen, IndianRupee, KeyRound, Palette, UserCircle2 } from 'lucide-react';
 import PageHeader, { Page } from '../components/common/PageHeader.jsx';
 import ProfileTab from '../components/settings/ProfileTab.jsx';
 import BrandingTab from '../components/settings/BrandingTab.jsx';
 import FeeMasterTab from '../components/settings/FeeMasterTab.jsx';
+import StandardsTab from '../components/settings/StandardsTab.jsx';
 import PasswordTab from '../components/settings/PasswordTab.jsx';
 
 const TABS = [
   { id: 'profile', label: 'Profile', icon: UserCircle2 },
   { id: 'branding', label: 'Logo & Name', icon: Palette },
+  { id: 'standards', label: 'Standards', icon: BookOpen },
   { id: 'fees', label: 'Fee Master', icon: IndianRupee },
   { id: 'password', label: 'Reset Password', icon: KeyRound },
 ];
@@ -32,7 +34,7 @@ export default function Settings() {
 
   return (
     <Page className="max-w-3xl">
-      <PageHeader title="Settings" subtitle="Manage your account, register branding and fees." />
+      <PageHeader title="Settings" subtitle="Manage your account, standards, branding and fees." />
 
       <div role="tablist" className="mb-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line">
         {TABS.map(({ id, label, icon: Icon }) => {
@@ -56,7 +58,9 @@ export default function Settings() {
 
       {tab === 'profile' && <ProfileTab />}
       {tab === 'branding' && <BrandingTab />}
+      {tab === 'standards' && <StandardsTab />}
       {tab === 'fees' && <FeeMasterTab />}
+      {tab === 'password' && <PasswordTab />}
     </Page>
   );
 }

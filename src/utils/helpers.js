@@ -122,23 +122,34 @@ export function debounceValue(fn, ms = 350) {
   return wrapped;
 }
 
-const STANDARD_ORDER = ['JKG', 'SKG', '1', '2', '3', '4', '5', '6', '7', '8'];
+/** Seed / fallback order until Settings → Standards loads (and when offline). */
+export const DEFAULT_STD_OPTIONS = ['JKG', 'SKG', '1', '2', '3', '4', '5', '6', '7', '8'];
 
-/** Display label: JKG/SKG as-is; numeric → "Std 5". */
+/**
+ * Display label: JKG/SKG stay as-is; everything else gets "Std "
+ * ("4" → "Std 4", "4 E" → "Std 4 E", "E GSEB" → "Std E GSEB").
+ */
 export function formatStandard(std) {
   const s = String(std || '').trim();
   if (!s) return '';
-  if (s === 'JKG' || s === 'SKG') return s;
+  if (/^std\b/i.test(s)) return s.replace(/^std\b/i, 'Std');
+  if (/^[A-Z]{2,8}$/i.test(s) && !/\s/.test(s)) return s.toUpperCase();
   return `Std ${s}`;
 }
 
-export function compareStandards(a, b) {
-  const ia = STANDARD_ORDER.indexOf(String(a));
-  const ib = STANDARD_ORDER.indexOf(String(b));
+export function compareStandardsWithOrder(a, b, order = DEFAULT_STD_OPTIONS) {
+  const list = order?.length ? order : DEFAULT_STD_OPTIONS;
+  const ia = list.indexOf(String(a));
+  const ib = list.indexOf(String(b));
   const sa = ia === -1 ? Number.MAX_SAFE_INTEGER : ia;
   const sb = ib === -1 ? Number.MAX_SAFE_INTEGER : ib;
   if (sa !== sb) return sa - sb;
   return String(a).localeCompare(String(b), undefined, { numeric: true });
+}
+
+/** Uses the default order. Prefer useStandards().compareStandards when live order matters. */
+export function compareStandards(a, b) {
+  return compareStandardsWithOrder(a, b, DEFAULT_STD_OPTIONS);
 }
 
 /** "2026-27|5|1" -> "Std 5 · Sem 1 · 2026-27" (or "JKG · Sem 1 · …") */

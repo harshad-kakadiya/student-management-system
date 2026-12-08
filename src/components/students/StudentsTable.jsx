@@ -1,4 +1,4 @@
-import { Archive, ArrowDown, ArrowUp, ArrowUpDown, Download, Eye, FileText, Pencil } from 'lucide-react';
+import { Archive, ArrowDown, ArrowUp, ArrowUpDown, Download, Eye, FileDown, FileText, Pencil } from 'lucide-react';
 import { Avatar, FeeStatusBadge } from '../common/Badges.jsx';
 import { formatCurrency } from '../../utils/helpers.js';
 
@@ -55,6 +55,7 @@ export default function StudentsTable({
   onForm,
   onEdit,
   onDownload,
+  onFormPdf,
   downloadingId = '',
   onArchive,
 }) {
@@ -111,15 +112,18 @@ export default function StudentsTable({
                   <button type="button" className="icon-btn" title="View admission form" aria-label={`View admission form of ${s.fullName}`} onClick={() => onForm(s)}>
                     <FileText className="h-4 w-4" />
                   </button>
+                  <button type="button" className="icon-btn" title="Download PDF" aria-label={`Download PDF of ${s.fullName}`} onClick={() => onDownload(s)}>
+                    <Download className="h-4 w-4" />
+                  </button>
                   <button
                     type="button"
                     className="icon-btn"
                     title="Download admission form PDF"
                     aria-label={`Download admission form PDF of ${s.fullName}`}
                     disabled={downloadingId === s.id}
-                    onClick={() => onDownload(s)}
+                    onClick={() => onFormPdf(s)}
                   >
-                    <Download className={`h-4 w-4 ${downloadingId === s.id ? 'animate-pulse opacity-50' : ''}`} />
+                    <FileDown className={`h-4 w-4 ${downloadingId === s.id ? 'animate-pulse opacity-50' : ''}`} />
                   </button>
                   <button type="button" className="icon-btn" title="Edit form" aria-label={`Edit ${s.fullName}`} onClick={() => onEdit(s)}>
                     <Pencil className="h-4 w-4" />

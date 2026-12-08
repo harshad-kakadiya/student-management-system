@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { wrapNoteLines } from '../../utils/notes.js';
 import { splitDate, SUBJECTS } from '../../utils/studentForm.js';
 
@@ -58,13 +58,74 @@ const MARK_COLS = {
   rightMarks: { x: 616, w: 86 },
 };
 
+function measureInkWidth(text, fontSize, script = false) {
+  if (typeof document === 'undefined') return String(text).length * fontSize * 0.55;
+  const canvas = measureInkWidth._c || (measureInkWidth._c = document.createElement('canvas'));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return String(text).length * fontSize * 0.55;
+  ctx.font = script
+    ? `400 ${fontSize}px "Great Vibes", "Segoe Script", cursive`
+    : `600 ${fontSize}px "Noto Sans Gujarati", "Nirmala UI", "Segoe UI", sans-serif`;
+  return ctx.measureText(String(text)).width;
+}
+
+/** Make sure the form fonts are loaded before anything measures text with them. */
+export function preloadFormFonts() {
+  if (typeof document === 'undefined' || !document.fonts?.load) return Promise.resolve();
+  return Promise.all([
+    document.fonts.load('600 15px "Noto Sans Gujarati"', 'Aa0\u0A85'),
+    document.fonts.load('400 15px "Great Vibes"', 'Aa'),
+  ]).catch(() => {});
+}
+preloadFormFonts();
+
+/** Re-fit text once webfonts finish loading (first measure may have used a fallback font). */
+function useFontsTick() {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    preloadFormFonts().then(() => alive && setTick((t) => t + 1));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return tick;
+}
+
+/** Shrink font until the single-line value fits (canvas measure — works for preview + PDF host). */
+function useFitFontSize(value, width, baseSize, minSize = 9, script = false) {
+  const ref = useRef(null);
+  const fontsTick = useFontsTick();
+  const fitted = useMemo(() => {
+    const text = String(value || '').trim();
+    if (!text || !width) return baseSize;
+    let next = baseSize;
+    while (next > minSize && measureInkWidth(text, next, script) > width - 1) {
+      next = Math.max(minSize, next - 0.5);
+    }
+    return next;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, width, baseSize, minSize, script, fontsTick]);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.fontSize = `${fitted}px`;
+  }, [fitted]);
+
+  return { ref, fontSize: fitted };
+}
+
 function LineText({ x, y, w, children, size = 15, align = 'left', script = false }) {
   const value = String(children ?? '').trim();
+  const { ref, fontSize } = useFitFontSize(value, w, size, script ? 11 : 9, script);
   if (!value) return null;
   return (
     <div
+      ref={ref}
       className={script ? 'ink ink-script' : 'ink'}
-      style={{ left: x, top: y - size + 1, width: w, fontSize: size, textAlign: align }}
+      style={{ left: x, top: y - fontSize + 1, width: w, fontSize, textAlign: align }}
+      title={value}
     >
       {value}
     </div>
@@ -73,9 +134,10 @@ function LineText({ x, y, w, children, size = 15, align = 'left', script = false
 
 function CellText({ x, y, w, h, children, size = 13 }) {
   const value = String(children ?? '').trim();
+  const { ref, fontSize } = useFitFontSize(value, Math.max(8, w - 4), size, 9, false);
   if (!value) return null;
   return (
-    <div className="ink ink-cell" style={{ left: x, top: y, width: w, height: h, fontSize: size }}>
+    <div ref={ref} className="ink ink-cell" style={{ left: x, top: y, width: w, height: h, fontSize }} title={value}>
       {value}
     </div>
   );

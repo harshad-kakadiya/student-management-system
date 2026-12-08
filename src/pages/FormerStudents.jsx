@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, RotateCcw, Search, SearchX, Trash2, UserMinus } from 'lucide-react';
+import { Eye, FileDown, RotateCcw, Search, SearchX, Trash2, UserMinus } from 'lucide-react';
 import studentService from '../services/studentService.js';
 import useFetch from '../hooks/useFetch.js';
 import useDebounce from '../hooks/useDebounce.js';
@@ -11,6 +11,8 @@ import { ConfirmDialog } from '../components/common/Modal.jsx';
 import { Avatar } from '../components/common/Badges.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../components/common/States.jsx';
 import { formatCurrency, formatDate, getErrorMessage } from '../utils/helpers.js';
+import { admissionFromStudent } from '../utils/studentForm.js';
+import { downloadAdmissionFormPdf } from '../utils/admissionFormPdf.js';
 
 const DEFAULT_LIMIT = 10;
 
@@ -34,6 +36,21 @@ export default function FormerStudents() {
   const [busy, setBusy] = useState(false);
 
   const students = data?.students || [];
+
+  const [formPdfBusyId, setFormPdfBusyId] = useState('');
+  const downloadFormPdf = async (student) => {
+    if (!student?.id || formPdfBusyId) return;
+    setFormPdfBusyId(student.id);
+    try {
+      const full = await studentService.get(student.id);
+      await downloadAdmissionFormPdf(admissionFromStudent(full), full);
+      toast.success('Admission form PDF downloaded.');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not download the admission form PDF.'));
+    } finally {
+      setFormPdfBusyId('');
+    }
+  };
 
   const afterChange = async () => {
     // Step back a page if the last row of a later page was removed.
@@ -146,6 +163,16 @@ export default function FormerStudents() {
                         <div className="flex items-center justify-end gap-0.5">
                           <button type="button" className="icon-btn" title="View profile" aria-label={`View profile of ${s.fullName}`} onClick={() => navigate(`/students/${s.id}`)}>
                             <Eye className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            title="Download admission form PDF"
+                            aria-label={`Download admission form PDF of ${s.fullName}`}
+                            disabled={formPdfBusyId === s.id}
+                            onClick={() => downloadFormPdf(s)}
+                          >
+                            <FileDown className={`h-4 w-4 ${formPdfBusyId === s.id ? 'animate-pulse opacity-50' : ''}`} />
                           </button>
                           <button type="button" className="icon-btn hover:text-emerald-700" title="Restore to Students" aria-label={`Restore ${s.fullName}`} onClick={() => setToRestore(s)}>
                             <RotateCcw className="h-4 w-4" />

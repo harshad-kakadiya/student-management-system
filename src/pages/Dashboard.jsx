@@ -12,6 +12,7 @@ import StdGrowthChart, { buildStdGrowthRows } from '../components/dashboard/StdG
 import FeeCollectionChart from '../components/dashboard/FeeCollectionChart.jsx';
 import StdCountChart from '../components/dashboard/StdCountChart.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../components/common/States.jsx';
+import { useStandards } from '../context/StandardsContext.jsx';
 import { formatCurrency } from '../utils/helpers.js';
 
 function ChartCard({ title, subtitle, children, legend, className = '' }) {
@@ -44,12 +45,16 @@ function LegendDot({ color, label }) {
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { compareStandards } = useStandards();
   const stats = useFetch(() => dashboardService.getStats(), []);
   const standards = useFetch(() => dashboardService.getStandards(), []);
   const years = useFetch(() => dashboardService.getYears(), []);
   const yearStandards = useFetch(() => dashboardService.getYearStandards(), []);
   const feeMaster = useFetch(() => settingsService.getFeeMaster(), []);
-  const growth = useMemo(() => buildStdGrowthRows(yearStandards.data || []), [yearStandards.data]);
+  const growth = useMemo(
+    () => buildStdGrowthRows(yearStandards.data || [], compareStandards),
+    [yearStandards.data, compareStandards],
+  );
   const s = stats.data;
   const fm = feeMaster.data;
   const feeRowsSet = (fm?.fees || []).filter((r) => r.sem1 != null || r.sem2 != null).length;
