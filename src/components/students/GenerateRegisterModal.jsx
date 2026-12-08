@@ -9,7 +9,7 @@ import { REGISTER_BRAND, withBranding } from '../../config/brand.js';
 import settingsService from '../../services/settingsService.js';
 import RegisterHeader, { HEADER_H, HEADER_W } from './RegisterHeader.jsx';
 import { renderHeaderPng } from './registerHeaderRaster.js';
-import { getErrorMessage } from '../../utils/helpers.js';
+import { formatStandard, getErrorMessage } from '../../utils/helpers.js';
 
 const DAY_COLS = Array.from({ length: 32 }, (_, i) => i + 1); // 1–31 labeled; 32nd header blank
 
@@ -366,7 +366,7 @@ export default function GenerateRegisterModal({ open, onClose }) {
                 }`}
               >
                 <input type="checkbox" className="sr-only" checked={on} onChange={() => toggleStd(std)} />
-                Std {std}
+                {formatStandard(std)}
               </label>
             );
           })}
@@ -383,7 +383,7 @@ export default function GenerateRegisterModal({ open, onClose }) {
         <div className="min-w-0">
           <h2 className="truncate text-base font-bold text-ink">Student register preview</h2>
           <p className="truncate text-xs text-ink-muted">
-            {monthLabel(month)} · Std {selectedList.join(', ')} · {students.length} student
+            {monthLabel(month)} · {selectedList.map(formatStandard).join(', ')} · {students.length} student
             {students.length === 1 ? '' : 's'}
           </p>
         </div>

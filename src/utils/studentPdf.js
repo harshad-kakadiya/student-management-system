@@ -3,7 +3,7 @@ import { HEADER_H, HEADER_W } from '../components/students/RegisterHeader.jsx';
 import { renderHeaderPng } from '../components/students/registerHeaderRaster.js';
 import { buildLedger, termTitle } from './feeLedger.js';
 import { admissionFromStudent } from './studentForm.js';
-import { formatDate } from './helpers.js';
+import { formatDate, formatStandard } from './helpers.js';
 
 /**
  * Student PDF: the same letterhead as the attendance register, a short student card, then only the
@@ -88,7 +88,7 @@ export async function buildStudentPdf({
   const contact = info.fatherMobile || info.motherMobile || info.contactNumber || '-';
   const cells = [
     ['Student', student.fullName || '-'],
-    ['Standard', student.standard ? `Std ${student.standard}${student.sem ? ` · Sem ${student.sem}` : ''}` : '-'],
+    ['Standard', student.standard ? `${formatStandard(student.standard)}${student.sem ? ` · Sem ${student.sem}` : ''}` : '-'],
     ['Academic year', student.academicYear || '-'],
     ["Father's name", info.fatherName || '-'],
     ['Contact', contact],

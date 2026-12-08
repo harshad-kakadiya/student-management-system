@@ -5,7 +5,7 @@ import FeeRecordPanel from '../fees/FeeRecordPanel.jsx';
 import ImageCropModal, { urlToImageFile } from '../common/ImageCropModal.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { CAPITALIZED_FIELDS, SEM_OPTIONS, STD_OPTIONS, SUBJECTS, capFirst, toAmount } from '../../utils/studentForm.js';
-import { formatCurrency } from '../../utils/helpers.js';
+import { formatCurrency, formatStandard } from '../../utils/helpers.js';
 import { wrapNoteLines } from '../../utils/notes.js';
 
 export function Section({ title, hint, children }) {
@@ -283,7 +283,9 @@ export default function StudentFormFields({
           <TextField as="select" label="Std. *" disabled={termLocked} error={err('std')} {...register('std')}>
             <option value="">Select std</option>
             {STD_OPTIONS.map((s) => (
-              <option key={s} value={s}>Std {s}</option>
+              <option key={s} value={s}>
+                {formatStandard(s)}
+              </option>
             ))}
           </TextField>
           <TextField as="select" label="Sem. *" disabled={termLocked} error={err('sem')} {...register('sem')}>
@@ -366,7 +368,7 @@ export default function StudentFormFields({
         )}
         {!readOnly && !feeMasterError && (feeMaster || mode === 'edit') && values.std && values.sem && baseNum === null && (
           <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            The fee for Std {values.std} · Sem {values.sem} is not set. Add it in Settings → Fee Master first.
+            The fee for {formatStandard(values.std)} · Sem {values.sem} is not set. Add it in Settings → Fee Master first.
           </p>
         )}
         {!readOnly && !values.std && !values.sem && (

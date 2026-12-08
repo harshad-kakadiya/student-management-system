@@ -1,6 +1,7 @@
 /**
  * Full-width grouped bars: each Standard, last year vs this year.
  */
+import { compareStandards, formatStandard } from '../../utils/helpers.js';
 
 export function buildStdGrowthRows(rows = []) {
   const years = [...new Set(rows.map((r) => r.academicYear).filter(Boolean))].sort();
@@ -21,7 +22,7 @@ export function buildStdGrowthRows(rows = []) {
 
   const list = [...byStd.values()]
     .map((r) => ({ ...r, delta: r.current - r.last }))
-    .sort((a, b) => String(a.standard).localeCompare(String(b.standard), undefined, { numeric: true }));
+    .sort((a, b) => compareStandards(a.standard, b.standard));
 
   return { lastYear, thisYear, rows: list };
 }
@@ -103,7 +104,7 @@ export default function StdGrowthChart({ rows = [], lastYear = '', thisYear = ''
                     rx="8"
                     fill="url(#growGold)"
                   >
-                    <title>{`Std ${item.standard} · ${lastYear}: ${item.last}`}</title>
+                    <title>{`${formatStandard(item.standard)} · ${lastYear}: ${item.last}`}</title>
                   </rect>
                   <text
                     x={lastX + barW / 2}
@@ -127,7 +128,7 @@ export default function StdGrowthChart({ rows = [], lastYear = '', thisYear = ''
                   rx="8"
                   fill="url(#growNavy)"
                 >
-                  <title>{`Std ${item.standard} · ${thisYear}: ${item.current}`}</title>
+                  <title>{`${formatStandard(item.standard)} · ${thisYear}: ${item.current}`}</title>
                 </rect>
                 <text
                   x={curX + barW / 2}
@@ -151,7 +152,7 @@ export default function StdGrowthChart({ rows = [], lastYear = '', thisYear = ''
                 fill="#0F172A"
                 fontFamily="Plus Jakarta Sans, sans-serif"
               >
-                Std {item.standard}
+                {formatStandard(item.standard)}
               </text>
               {hasLast && (
                 <text

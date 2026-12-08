@@ -3,7 +3,7 @@ import { CheckCircle2, Receipt } from 'lucide-react';
 import { FeeStatusBadge } from '../common/Badges.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../common/States.jsx';
 import { buildLedger, termTitle } from '../../utils/feeLedger.js';
-import { formatCurrency, formatDate } from '../../utils/helpers.js';
+import { formatCurrency, formatDate, formatStandard } from '../../utils/helpers.js';
 
 function Stat({ label, value, cls = 'text-ink', note, hint }) {
   return (
@@ -99,7 +99,7 @@ export default function FeeLedger({ student, payments, loading, error, onRetry }
                     Sem {x.sem}
                     {x.current && <span className="badge bg-gold-soft px-1.5 py-0 text-[10px] text-gold-dark ring-1 ring-gold-line">Current</span>}
                   </span>
-                  <span className="mt-0.5 text-[11px] text-ink-muted">Std {x.std} · {x.year}</span>
+                  <span className="mt-0.5 text-[11px] text-ink-muted">{formatStandard(x.std)} · {x.year}</span>
                   {active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-gold" />}
                 </button>
               );

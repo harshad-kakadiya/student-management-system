@@ -4,7 +4,7 @@ import Modal from '../common/Modal.jsx';
 import { Spinner } from '../common/States.jsx';
 import feeService from '../../services/feeService.js';
 import { STD_OPTIONS } from '../../utils/studentForm.js';
-import { formatCurrency, getErrorMessage } from '../../utils/helpers.js';
+import { formatCurrency, formatStandard, getErrorMessage } from '../../utils/helpers.js';
 
 const ACTIONS = [
   {
@@ -191,7 +191,7 @@ export default function MoveStudentsModal({ open, onClose, onDone }) {
                   {allSelected ? 'Clear all' : 'Select all'}
                 </button>
               </div>
-              <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-5 lg:grid-cols-10">
                 {STD_OPTIONS.map((std) => {
                   const on = standards.includes(std);
                   return (
@@ -204,7 +204,7 @@ export default function MoveStudentsModal({ open, onClose, onDone }) {
                         on ? 'border-navy bg-navy text-white' : 'border-line bg-white text-ink hover:border-slate-300'
                       }`}
                     >
-                      {std}
+                      {formatStandard(std)}
                     </button>
                   );
                 })}
@@ -234,7 +234,7 @@ export default function MoveStudentsModal({ open, onClose, onDone }) {
                 <tbody className="divide-y divide-line">
                   {rows.map((r) => (
                     <tr key={r.standard}>
-                      <td className="td font-semibold">Std {r.standard}</td>
+                      <td className="td font-semibold">{formatStandard(r.standard)}</td>
                       <td className="td text-right tabular-nums">
                         {r.students.filter((s) => selected.has(s.id)).length}
                         <span className="text-ink-muted"> / {r.eligible}</span>
@@ -303,7 +303,7 @@ export default function MoveStudentsModal({ open, onClose, onDone }) {
                         <div key={r.standard}>
                           <div className="mb-1 flex items-center justify-between border-b border-line pb-1">
                             <span className="text-xs font-bold text-ink">
-                              Std {r.standard}
+                              {formatStandard(r.standard)}
                               <span className="ml-2 font-normal text-ink-muted">
                                 {r.passedOut ? 'passes out' : r.missingFee ? 'fee not set' : `→ ${r.target}`}
                               </span>

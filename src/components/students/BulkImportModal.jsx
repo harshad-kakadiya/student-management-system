@@ -146,7 +146,7 @@ export default function BulkImportModal({ open, onClose, onDone }) {
     >
       <div className="space-y-5">
         <p className="text-sm leading-relaxed text-ink-muted">
-          Download the sample Excel, fill one student per row (First Name, Surname, Std 1–8, Sem 1 or 2 required), then
+          Download the sample Excel, fill one student per row (First Name, Surname, Std JKG/SKG/1–8, Sem 1 or 2 required), then
           upload it. Each valid row is saved, and filled admission form PDFs for successful students download as a ZIP.
         </p>
 

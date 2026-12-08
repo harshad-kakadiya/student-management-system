@@ -1,4 +1,6 @@
-const PALETTE = ['#0B1F3A', '#C4A35A', '#1B3A66', '#9A7B3A', '#334155', '#D4B56E', '#12294A', '#B8954A'];
+import { compareStandards, formatStandard } from '../../utils/helpers.js';
+
+const PALETTE = ['#0B1F3A', '#C4A35A', '#1B3A66', '#9A7B3A', '#334155', '#D4B56E', '#12294A', '#B8954A', '#5B4B2A', '#8A7350'];
 
 function polar(cx, cy, r, angleDeg) {
   const rad = ((angleDeg - 90) * Math.PI) / 180;
@@ -28,7 +30,7 @@ export default function StdCountChart({ standards = [] }) {
       count: Number(s.studentCount ?? s.count ?? 0) || 0,
     }))
     .filter((s) => s.standard && s.count > 0)
-    .sort((a, b) => a.standard.localeCompare(b.standard, undefined, { numeric: true }));
+    .sort((a, b) => compareStandards(a.standard, b.standard));
 
   const total = rows.reduce((sum, r) => sum + r.count, 0);
 
@@ -71,7 +73,7 @@ export default function StdCountChart({ standards = [] }) {
               d={arcPath(cx, cy, rOuter, rInner, s.start, s.end)}
               fill={s.color}
             >
-              <title>{`Std ${s.standard}: ${s.count} (${s.pct}%)`}</title>
+              <title>{`${formatStandard(s.standard)}: ${s.count} (${s.pct}%)`}</title>
             </path>
           ))}
         </svg>
@@ -86,7 +88,7 @@ export default function StdCountChart({ standards = [] }) {
           <li key={s.standard} className="flex items-center justify-between gap-3 text-sm">
             <span className="inline-flex items-center gap-2 font-semibold text-ink">
               <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ backgroundColor: s.color }} aria-hidden />
-              Std {s.standard}
+              {formatStandard(s.standard)}
             </span>
             <span className="tabular-nums text-ink-muted">
               <span className="font-semibold text-ink">{s.count}</span>

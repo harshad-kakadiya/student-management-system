@@ -6,7 +6,7 @@ import feeService from '../../services/feeService.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { ConfirmDialog } from '../common/Modal.jsx';
 import { ErrorState, LoadingState, Spinner } from '../common/States.jsx';
-import { formatCurrency, getErrorMessage } from '../../utils/helpers.js';
+import { formatCurrency, formatStandard, getErrorMessage } from '../../utils/helpers.js';
 
 /** "2026-27" -> "2027-28" */
 function nextYear(year) {
@@ -157,7 +157,7 @@ export default function FeeMasterTab() {
                 const total = (s1 === '' ? 0 : Number(s1) || 0) + (s2 === '' ? 0 : Number(s2) || 0);
                 return (
                   <tr key={row.standard}>
-                    <td className="td font-semibold text-ink">Std {row.standard}</td>
+                    <td className="td font-semibold text-ink">{formatStandard(row.standard)}</td>
                     {['sem1', 'sem2'].map((key) => (
                       <td key={key} className="td">
                         <input
@@ -165,7 +165,7 @@ export default function FeeMasterTab() {
                           inputMode="decimal"
                           placeholder="Not set"
                           value={inputs[row.standard]?.[key] ?? ''}
-                          aria-label={`Std ${row.standard} ${key === 'sem1' ? 'Sem 1' : 'Sem 2'} fee`}
+                          aria-label={`${formatStandard(row.standard)} ${key === 'sem1' ? 'Sem 1' : 'Sem 2'} fee`}
                           onChange={(e) => setCell(row.standard, key, e.target.value)}
                         />
                         {errors[`${row.standard}.${key}`] && <p className="field-error">{errors[`${row.standard}.${key}`]}</p>}

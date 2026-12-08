@@ -1,5 +1,5 @@
 import { BellRing, ChevronRight } from 'lucide-react';
-import { formatDate } from '../../utils/helpers.js';
+import { formatDate, formatStandard } from '../../utils/helpers.js';
 
 export default function NotificationItem({ item, onClick }) {
   return (
@@ -15,7 +15,7 @@ export default function NotificationItem({ item, onClick }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <p className="text-sm font-bold text-ink">{item.studentName}</p>
-            {item.standard && <span className="badge bg-canvas-soft text-slate-600">Std {item.standard}</span>}
+            {item.standard && <span className="badge bg-canvas-soft text-slate-600">{formatStandard(item.standard)}</span>}
           </div>
           {item.title && <p className="mt-0.5 text-sm font-medium text-ink">{item.title}</p>}
           <p className="mt-0.5 line-clamp-2 text-sm text-ink-muted">{item.content || 'Reminder due'}</p>

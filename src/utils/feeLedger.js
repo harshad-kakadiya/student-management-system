@@ -6,6 +6,7 @@
  * dues, and only then Sem 2's own fee. This mirrors the server's totals exactly (the sum of the
  * pending amounts always equals `remainingFee`), it only explains where each rupee went.
  */
+import { formatStandard } from './helpers.js';
 
 const cents = (n) => Math.round((Number(n) || 0) * 100);
 const rupees = (c) => c / 100;
@@ -147,4 +148,4 @@ export function buildLedger(student, payments = []) {
   };
 }
 
-export const termTitle = (t) => `Std ${t.std} · Sem ${t.sem}`;
+export const termTitle = (t) => `${formatStandard(t.std)} · Sem ${t.sem}`;

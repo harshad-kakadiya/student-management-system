@@ -122,11 +122,30 @@ export function debounceValue(fn, ms = 350) {
   return wrapped;
 }
 
-/** "2026-27|5|1" -> "Std 5 · Sem 1 · 2026-27" */
+const STANDARD_ORDER = ['JKG', 'SKG', '1', '2', '3', '4', '5', '6', '7', '8'];
+
+/** Display label: JKG/SKG as-is; numeric → "Std 5". */
+export function formatStandard(std) {
+  const s = String(std || '').trim();
+  if (!s) return '';
+  if (s === 'JKG' || s === 'SKG') return s;
+  return `Std ${s}`;
+}
+
+export function compareStandards(a, b) {
+  const ia = STANDARD_ORDER.indexOf(String(a));
+  const ib = STANDARD_ORDER.indexOf(String(b));
+  const sa = ia === -1 ? Number.MAX_SAFE_INTEGER : ia;
+  const sb = ib === -1 ? Number.MAX_SAFE_INTEGER : ib;
+  if (sa !== sb) return sa - sb;
+  return String(a).localeCompare(String(b), undefined, { numeric: true });
+}
+
+/** "2026-27|5|1" -> "Std 5 · Sem 1 · 2026-27" (or "JKG · Sem 1 · …") */
 export function termLabel(key) {
   const [year, std, sem] = String(key || '').split('|');
   if (!std) return '—';
-  return `Std ${std} · Sem ${sem} · ${year}`;
+  return `${formatStandard(std)} · Sem ${sem} · ${year}`;
 }
 
 /** Fee Master / form amount string -> number or null. */

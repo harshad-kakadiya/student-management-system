@@ -12,7 +12,7 @@ export const EXCEL_COLUMNS = [
   { key: 'fatherMobile', header: "Father's Mobile", sample: '9879918144', note: "Father's mobile" },
   { key: 'motherMobile', header: "Mother's Mobile", sample: '9510958088', note: "Mother's mobile" },
   { key: 'occupation', header: 'Occupation', sample: 'Business', note: 'Parent occupation' },
-  { key: 'std', header: 'Std', sample: '2', note: 'Standard 1–8 (required). Fee amount comes from Fee Master.' },
+  { key: 'std', header: 'Std', sample: '2', note: 'JKG, SKG, or Standard 1–8 (required). Fee amount comes from Fee Master.' },
   { key: 'sem', header: 'Sem', sample: '1', note: 'Semester 1 or 2 (required)' },
   { key: 'batchName', header: 'Batch Name', sample: 'A', note: 'Batch / division label on form' },
   { key: 'lastPercentage', header: 'Last Std Percentage', sample: '89', note: 'Last standard percentage' },
@@ -166,7 +166,7 @@ function validateRow(form, excelRow) {
   if (!form.firstName?.trim()) errors.push(`Row ${excelRow}: First Name is required.`);
   if (!form.surname?.trim()) errors.push(`Row ${excelRow}: Surname is required.`);
   if (!STD_OPTIONS.includes(String(form.std))) {
-    errors.push(`Row ${excelRow}: Std must be 1–8 (got "${form.std || ''}").`);
+    errors.push(`Row ${excelRow}: Std must be JKG, SKG, or 1–8 (got "${form.std || ''}").`);
   }
   if (!SEM_OPTIONS.includes(String(form.sem))) {
     errors.push(`Row ${excelRow}: Sem must be 1 or 2 (got "${form.sem || ''}").`);
@@ -250,7 +250,7 @@ function buildSampleWorkbook() {
     [],
     ['Tips'],
     ['1. Keep the header row exactly as given in the Students sheet.'],
-    ['2. One student = one row. Required: First Name, Surname, Std (1–8), Sem (1 or 2).'],
+    ['2. One student = one row. Required: First Name, Surname, Std (JKG/SKG/1–8), Sem (1 or 2).'],
     ['3. Do not put fee rows in Excel — Fee Master sets the fee for Std + Sem. Use Discount / Initial Paid if needed.'],
     ['4. Dates: prefer DD/MM/YYYY (example 15/08/2010).'],
     ['5. Photos are not imported from Excel.'],

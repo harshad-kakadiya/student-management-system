@@ -6,7 +6,8 @@ import { assetUrl, toDateInput } from './helpers.js';
  * ------------------------------------------------------------------ */
 
 export const SUBJECTS = ['Maths', 'Science', 'English', 'S.S', 'Gujarati', 'Hindi'];
-export const STD_OPTIONS = ['1', '2', '3', '4', '5', '6', '7', '8'];
+/** Academic order: Junior KG → Senior KG → Std 1–8 */
+export const STD_OPTIONS = ['JKG', 'SKG', '1', '2', '3', '4', '5', '6', '7', '8'];
 export const SEM_OPTIONS = ['1', '2'];
 
 const emptyMarks = () =>
@@ -191,7 +192,7 @@ export const studentFormSchema = z
     contactNumber: tenDigits,
     fatherMobile: tenDigits,
     motherMobile: tenDigits,
-    std: z.enum(STD_OPTIONS, { message: 'Select a standard (1 to 8)' }),
+    std: z.enum(STD_OPTIONS, { message: 'Select a standard (JKG, SKG, or 1 to 8)' }),
     sem: z.enum(SEM_OPTIONS, { message: 'Select a semester' }),
     pincode: z.string().regex(/^(\d{5,6})?$/, 'Enter a valid pincode'),
     batchName: z.enum(['', 'A', 'B']).optional(),

@@ -11,7 +11,7 @@ import Pagination, { PAGE_SIZE_OPTIONS } from '../components/common/Pagination.j
 import { EmptyState, ErrorState, LoadingState } from '../components/common/States.jsx';
 import StudentsTable from '../components/students/StudentsTable.jsx';
 import ArchiveStudentModal from '../components/students/ArchiveStudentModal.jsx';
-import { FEE_STATUSES } from '../utils/helpers.js';
+import { FEE_STATUSES, compareStandards, formatStandard } from '../utils/helpers.js';
 
 const GenerateRegisterModal = lazy(() => import('../components/students/GenerateRegisterModal.jsx'));
 const StudentsListPdfModal = lazy(() => import('../components/students/StudentsListPdfModal.jsx'));
@@ -94,7 +94,7 @@ export default function Students() {
   const standardOptions = useMemo(() => {
     const set = new Set((standardsFetch.data || []).map((s) => String(s.standard)));
     if (standard) set.add(standard);
-    return [...set].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    return [...set].sort(compareStandards);
   }, [standardsFetch.data, standard]);
 
   const [toArchive, setToArchive] = useState(null);
@@ -168,7 +168,7 @@ export default function Students() {
             <option value="">All standards</option>
             {standardOptions.map((s) => (
               <option key={s} value={s}>
-                Standard {s}
+                {formatStandard(s)}
               </option>
             ))}
           </select>
