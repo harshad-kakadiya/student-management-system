@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRightLeft, ClipboardList, Download, Plus, Search, SearchX, UserPlus, X } from 'lucide-react';
+import { ArrowRightLeft, ClipboardList, Download, FileSpreadsheet, FileText, Plus, Search, SearchX, UserPlus, X } from 'lucide-react';
 import studentService from '../services/studentService.js';
 import dashboardService from '../services/dashboardService.js';
 import useFetch from '../hooks/useFetch.js';
@@ -13,12 +13,13 @@ import StudentsTable from '../components/students/StudentsTable.jsx';
 import ArchiveStudentModal from '../components/students/ArchiveStudentModal.jsx';
 import { FEE_STATUSES, formatStandard, getErrorMessage } from '../utils/helpers.js';
 import { useStandards } from '../context/StandardsContext.jsx';
-import { admissionFromStudent } from '../utils/studentForm.js';
-import { downloadAdmissionFormPdf } from '../utils/admissionFormPdf.js';
+import { admissionFromStudent, createEmptyForm } from '../utils/studentForm.js';
+import { downloadAdmissionFormPdf, downloadBlankAdmissionFormPdf } from '../utils/admissionFormPdf.js';
 
 const StudentPdfModal = lazy(() => import('../components/students/StudentPdfModal.jsx'));
 const GenerateRegisterModal = lazy(() => import('../components/students/GenerateRegisterModal.jsx'));
 const StudentsListPdfModal = lazy(() => import('../components/students/StudentsListPdfModal.jsx'));
+const StudentsReportModal = lazy(() => import('../components/students/StudentsReportModal.jsx'));
 const MoveStudentsModal = lazy(() => import('../components/students/MoveStudentsModal.jsx'));
 
 const DEFAULT_LIMIT = 10;
@@ -106,7 +107,22 @@ export default function Students() {
   const [formPdfBusyId, setFormPdfBusyId] = useState('');
   const [registerOpen, setRegisterOpen] = useState(false);
   const [listPdfOpen, setListPdfOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [blankFormBusy, setBlankFormBusy] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
+
+  const downloadBlankForm = async () => {
+    if (blankFormBusy) return;
+    setBlankFormBusy(true);
+    try {
+      await downloadBlankAdmissionFormPdf(createEmptyForm());
+      toast.success('Blank admission form PDF downloaded.');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not download the blank admission form.'));
+    } finally {
+      setBlankFormBusy(false);
+    }
+  };
 
   const downloadFormPdf = async (student) => {
     if (!student?.id || formPdfBusyId) return;
@@ -157,6 +173,19 @@ export default function Students() {
             </button>
             <button type="button" className="btn-secondary" onClick={() => setListPdfOpen(true)}>
               <Download className="h-4 w-4" /> All students PDF
+            </button>
+            <button type="button" className="btn-secondary" onClick={() => setReportOpen(true)}>
+              <FileSpreadsheet className="h-4 w-4" /> Reports
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={downloadBlankForm}
+              disabled={blankFormBusy}
+              title="Download blank admission form PDF"
+            >
+              <FileText className={`h-4 w-4 ${blankFormBusy ? 'animate-pulse opacity-50' : ''}`} />
+              Blank form
             </button>
             <Link to="/students/new" className="btn-primary">
               <Plus className="h-4 w-4" /> Add Student
@@ -296,6 +325,13 @@ export default function Students() {
       <Suspense fallback={null}>
         {pdfStudent ? <StudentPdfModal open student={pdfStudent} onClose={() => setPdfStudent(null)} /> : null}
         {listPdfOpen ? <StudentsListPdfModal open onClose={() => setListPdfOpen(false)} /> : null}
+        {reportOpen ? (
+          <StudentsReportModal
+            open
+            onClose={() => setReportOpen(false)}
+            filters={{ search: urlSearch, standard, feeStatus, sem, batchName, sortBy, sortDir }}
+          />
+        ) : null}
         {registerOpen ? <GenerateRegisterModal open onClose={() => setRegisterOpen(false)} /> : null}
         {moveOpen ? (
           <MoveStudentsModal

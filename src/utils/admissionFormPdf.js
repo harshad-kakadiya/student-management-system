@@ -333,6 +333,15 @@ export async function downloadAdmissionFormPdf(data, studentMeta = {}) {
   return filename;
 }
 
+/** Empty admission form (same 2-page design, no student details filled). */
+export async function downloadBlankAdmissionFormPdf(emptyForm) {
+  const data = emptyForm && typeof emptyForm === 'object' ? emptyForm : {};
+  const pdfBytes = await buildFormPdfBytes(data);
+  const filename = 'Admission-Form-Blank.pdf';
+  triggerDownload(pdfBytes, filename, 'application/pdf');
+  return filename;
+}
+
 /** Ensure fee table has at least one useful row for the printed form. */
 export function withFeeSnapshot(formData, student = {}) {
   const next = {
