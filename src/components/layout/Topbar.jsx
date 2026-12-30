@@ -6,6 +6,7 @@ export function getPageTitle(pathname) {
   if (pathname === '/') return 'Dashboard';
   if (pathname === '/students') return 'Students';
   if (pathname.startsWith('/attendance')) return 'Attendance';
+  if (pathname === '/notes') return 'Notes';
   if (pathname === '/former-students') return 'Former Students';
   if (pathname === '/students/new') return 'New Admission';
   if (/^\/students\/[^/]+\/edit$/.test(pathname)) return 'Edit Student';

@@ -540,6 +540,38 @@
   padding: 0 !important;
 }
 
+/* Filled register shown in Attendance -> Monthly records */
+.register-filled {
+  min-width: 1080px;
+}
+.register-filled .register-col-day {
+  width: calc(72% / 33);
+}
+.register-filled .register-meta-bar {
+  grid-template-columns: repeat(4, 1fr);
+}
+.register-filled .register-day-cell {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+.register-filled .register-mark-p {
+  color: #16a34a;
+}
+.register-filled .register-mark-a {
+  color: #dc2626;
+}
+.register-filled td.cursor-pointer:hover {
+  background: #f1f5f9;
+}
+.register-day-link {
+  display: block;
+  color: inherit;
+}
+.register-day-link:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 900px) {
   .register-meta-bar {
     border-radius: 5px;

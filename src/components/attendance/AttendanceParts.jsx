@@ -37,18 +37,6 @@ export function StatStrip({ items }) {
   );
 }
 
-export function PercentBar({ value }) {
-  const color = value >= 85 ? 'bg-emerald-500' : value >= 65 ? 'bg-amber-500' : 'bg-rose-500';
-  return (
-    <div className="flex items-center gap-2">
-      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100" aria-hidden>
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${value}%` }} />
-      </div>
-      <span className="w-12 text-sm font-semibold tabular-nums">{value}%</span>
-    </div>
-  );
-}
-
 /** Segmented filter tabs. `options` = [{ value, label, count }]. */
 export function FilterTabs({ label, value, onChange, options, className = '' }) {
   return (

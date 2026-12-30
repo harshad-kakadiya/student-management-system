@@ -18,11 +18,9 @@ const attendanceService = {
   async update(id, { revision, entries }) {
     return unwrap(await api.put(`/attendance/${id}`, { revision, entries }));
   },
-  async monthly({ month, standard, batch }) {
-    return unwrap(await api.get('/attendance/monthly', { params: clean({ month, standard, batch }) }));
-  },
-  async studentHistory(studentId, { month, standard, batch } = {}) {
-    return unwrap(await api.get(`/attendance/students/${studentId}`, { params: clean({ month, standard, batch }) }));
+  /** Register of one standard + batch; the server picks a group when none (or an unknown one) is given. */
+  async register({ month, standard, batch }) {
+    return unwrap(await api.get('/attendance/register', { params: clean({ month, standard, batch }) }));
   },
 };
 
