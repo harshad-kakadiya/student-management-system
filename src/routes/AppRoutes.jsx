@@ -10,6 +10,8 @@ const Dashboard = lazy(() => import('../pages/Dashboard.jsx'));
 const Students = lazy(() => import('../pages/Students.jsx'));
 const StudentForm = lazy(() => import('../pages/StudentForm.jsx'));
 const StudentProfile = lazy(() => import('../pages/StudentProfile.jsx'));
+const Attendance = lazy(() => import('../pages/Attendance.jsx'));
+const AttendanceSheet = lazy(() => import('../pages/AttendanceSheet.jsx'));
 const FormerStudents = lazy(() => import('../pages/FormerStudents.jsx'));
 const Notifications = lazy(() => import('../pages/Notifications.jsx'));
 const Settings = lazy(() => import('../pages/Settings.jsx'));
@@ -90,6 +92,22 @@ export default function AppRoutes() {
           element={
             <PageBoundary>
               <StudentProfile />
+            </PageBoundary>
+          }
+        />
+        <Route
+          path="attendance"
+          element={
+            <PageBoundary>
+              <Attendance />
+            </PageBoundary>
+          }
+        />
+        <Route
+          path="attendance/sheet"
+          element={
+            <PageBoundary>
+              <AttendanceSheet />
             </PageBoundary>
           }
         />

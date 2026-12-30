@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import {
   Bell,
+  CalendarCheck,
   GraduationCap,
   LayoutDashboard,
   LogOut,
@@ -16,6 +17,7 @@ import { initials } from '../../utils/helpers.js';
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/students', label: 'Students', icon: Users },
+  { to: '/attendance', label: 'Attendance', icon: CalendarCheck },
   { to: '/former-students', label: 'Former Students', icon: UserMinus },
   { to: '/notifications', label: 'Notifications', icon: Bell, badge: true },
   { to: '/settings', label: 'Settings', icon: Settings },
